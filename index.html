@@ -610,6 +610,64 @@ window.SOLKNI_ICONS={"catalog": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewB
 window.uiIcon=function(name){return '<span class="ui-icon">'+(SOLKNI_ICONS[name]||SOLKNI_ICONS.catalog)+'</span>';};
 window.cleanUiLabel=function(text){return String(text||'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/^[＋+\s]+/,'').trim();};
 </script>
+<script>
+// JavaScript, SolKni browser clients, Firebase Auth REST.
+window.solkniFirebase = (() => {
+  const apiKey = "AIzaSyB4oai91dCT9F5xFlbibN7drFAZQZjJZW4";
+  const storageKey = 'solkni.firebase.web-session.v1';
+  let session;
+  let pending;
+  try { session = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch {}
+
+  async function signIn() {
+    const options = {method:'POST', cache:'no-store', signal:AbortSignal.timeout(9000)};
+    let response;
+    let result;
+    if (session?.refreshToken) {
+      response = await fetch('https://securetoken.googleapis.com/v1/token?key=' + apiKey, {
+        ...options, body:new URLSearchParams({grant_type:'refresh_token', refresh_token:session.refreshToken})
+      });
+      if (response.ok) {
+        const data = await response.json();
+        result = {idToken:data.id_token, refreshToken:data.refresh_token, localId:data.user_id, expiresIn:data.expires_in};
+      } else if (response.status !== 400 && response.status !== 401) {
+        throw Error('Firebase sign-in is unavailable');
+      }
+    }
+    if (!result) {
+      response = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + apiKey, {
+        ...options, headers:{'Content-Type':'application/json'}, body:JSON.stringify({returnSecureToken:true})
+      });
+      if (!response.ok) throw Error('Firebase sign-in is unavailable');
+      result = await response.json();
+    }
+    if (!result.idToken || !result.refreshToken || !/^[A-Za-z0-9]{28}$/.test(result.localId)) {
+      throw Error('Invalid Firebase session');
+    }
+    session = {...result, expiresAt:Date.now() + Number(result.expiresIn) * 1000};
+    try { localStorage.setItem(storageKey, JSON.stringify(session)); } catch {}
+    return session;
+  }
+
+  async function getSession() {
+    if (session?.idToken && session.expiresAt > Date.now() + 120000) return session;
+    if (!pending) pending = signIn().finally(() => { pending = undefined; });
+    return pending;
+  }
+
+  function url(path, current) {
+    const result = new URL(path);
+    result.searchParams.set('auth', current.idToken);
+    return result.href;
+  }
+
+  async function request(path, options) {
+    return fetch(url(path, await getSession()), options);
+  }
+
+  return {getSession, url, request};
+})();
+</script>
 </head>
 <body>
   <div class="app" id="app">
@@ -2994,272 +3052,7 @@ window.UNLOCK_DB = {"characters":[{"id":"char_1","cid":1,"code":"Ranger","name":
     }
 
     async function submitCartOrder() {
-      if (cart.length === 0) {
-        alert(I18N[currentLang].cart_empty_alert);
-        return;
-      }
-
-      // Validate active promocode minimum order sum requirement
-      if (appliedPromoCode && appliedPromoObject && appliedPromoObject.min_order_sum) {
-        const promoMin = Number(appliedPromoObject.min_order_sum);
-        const currentRawTotal = cart.reduce((sum, item) => sum + ((item.unit_price || item.price) * (item.qty || 1)), 0);
-        if (currentRawTotal < promoMin) {
-          const diff = promoMin - currentRawTotal;
-          const alertHtml = currentLang === 'en'
-            ? `Your applied promo code <b>${appliedPromoCode}</b> requires a minimum cart sum of <b>${promoMin} ₽</b>.<br><br>Current sum is <b>${currentRawTotal} ₽</b>. Please add items for <b>+${diff} ₽</b> to checkout with this discount`
-            : `Для использования активированного промокода <b>${appliedPromoCode}</b> сумма товаров должна быть не менее <b>${promoMin} ₽</b><br><br>Сейчас: <b>${currentRawTotal} ₽</b>. Добавьте товаров еще на <b>+${diff} ₽</b>, чтобы оформить заказ`;
-          openPromoCondModal(
-            currentLang === 'en' ? 'Promo Code Requirement' : 'Условие промокода',
-            alertHtml
-          );
-          return;
-        }
-      }
-
-
-      // Check 50 ₽ minimum threshold for qualifying custom items
-      let qualifyingSum = 0;
-      let hasCustomServices = false;
-      let hasFullAccountOnly = true;
-
-      cart.forEach(item => {
-        const isFullAcc = item.id === 'fp_full_account' || item.is_full_account;
-        if (!isFullAcc) {
-          hasCustomServices = true;
-          hasFullAccountOnly = false;
-          qualifyingSum += (item.unit_price || item.price) * (item.qty || 1);
-        }
-      });
-
-      const effectiveQualifyingSum = appliedDiscountPercent > 0 
-        ? Math.round(qualifyingSum * (1 - appliedDiscountPercent / 100)) 
-        : qualifyingSum;
-
-      if (hasCustomServices && effectiveQualifyingSum < 50) {
-        const diff = 50 - effectiveQualifyingSum;
-        const errAlert = currentLang === 'en' 
-          ? `Minimum payable sum after discount must be at least 50 ₽! (Currently: ${effectiveQualifyingSum} ₽, add +${diff} ₽)` 
-          : `Минимальная сумма к оплате с учетом скидки должен быть не менее 50 руб! (Сейчас: ${effectiveQualifyingSum} ₽, добавьте +${diff} ₽).`;
-        if (tg && tg.showAlert) tg.showAlert(errAlert);
-        else alert(errAlert);
-        return;
-      }
-
-      const rawTotal = cart.reduce((sum, item) => sum + ((item.unit_price || item.price) * (item.qty || 1)), 0);
-      const total = appliedDiscountPercent > 0 ? Math.round(rawTotal * (1 - appliedDiscountPercent / 100)) : rawTotal;
-
-      // Check required gifts selection
-      if (total >= 400 && !selectedGifts[400]) {
-        const giftAlert = currentLang === 'en'
-          ? "Please choose your bonus gift for reaching 400 ₽!"
-          : "Пожалуйста, выберите награду за достижение порога 400 ₽ перед оформлением заказа";
-        if (tg && tg.showAlert) tg.showAlert(giftAlert);
-        else alert(giftAlert);
-        openGiftModal(400);
-        return;
-      }
-      if (total >= 200 && !selectedGifts[200]) {
-        const giftAlert = currentLang === 'en'
-          ? "Please choose your bonus gift for reaching 200 ₽!"
-          : "Пожалуйста, выберите награду за достижение порога 200 ₽ перед оформлением заказа";
-        if (tg && tg.showAlert) tg.showAlert(giftAlert);
-        else alert(giftAlert);
-        openGiftModal(200);
-        return;
-      }
-
-      // Personal Lot Counter increment
-      const currentLotNumber = personalLotCounter;
-      personalLotCounter += 1;
-      localStorage.setItem('fp_lot_counter', personalLotCounter.toString());
-
-      const personalLotTitle = `Персональный лот (${currentLotNumber})`;
-
-      // Calculate earned gifts
-      const earnedGifts = [];
-      if (total >= 1000) {
-        earnedGifts.push("30000 самоцветов + 100 рыбок + 3000 сезонных монет (Тир 1000 ₽)");
-      }
-      if (total >= 400 && selectedGifts[400]) {
-        const opt = (GIFT_TIER_OPTIONS[400] || []).find(o => o.id === selectedGifts[400]);
-        earnedGifts.push((opt ? opt.title : selectedGifts[400]) + " (Тир 400 ₽)");
-      }
-      if (total >= 200 && selectedGifts[200]) {
-        const opt = (GIFT_TIER_OPTIONS[200] || []).find(o => o.id === selectedGifts[200]);
-        earnedGifts.push((opt ? opt.title : selectedGifts[200]) + " (Тир 200 ₽)");
-      }
-
-      // Build lot description for FunPay
-      const giftsListStr = earnedGifts.length > 0 ? `\n🎁 Бонусы:\n` + earnedGifts.map(g => `• ${g}`).join('\n') : "";
-      let includedItems = [];
-      let overflowCount = 0;
-      let currentLength = 20 + giftsListStr.length;
-      for (let i = 0; i < cart.length; i++) {
-        const itemLine = `• ${cart[i].name} (x${cart[i].qty || 1}) - ${(cart[i].unit_price || cart[i].price) * (cart[i].qty || 1)} ₽`;
-        const reserveNeeded = (cart.length - 1 - i > 0) ? 35 : 0;
-        if (currentLength + itemLine.length + 1 + reserveNeeded <= 920) {
-          includedItems.push(itemLine);
-          currentLength += itemLine.length + 1;
-        } else {
-          overflowCount = cart.length - i;
-          break;
-        }
-      }
-      let itemsListStr = includedItems.join('\n');
-      if (overflowCount > 0) {
-        itemsListStr += `\n... и ещё ${overflowCount} позиций`;
-      }
-      const lotFullDesc = `📦 Состав заказа:\n${itemsListStr}${giftsListStr}`;
-
-      const payload = {
-        action: "cart_checkout",
-        lot_title: personalLotTitle,
-        lot_index: currentLotNumber,
-        items_count: cart.length,
-        items: cart.map(i => ({ id: i.id, name: i.name, qty: i.qty || 1, price: i.price, details: i.details })),
-        discount_percent: appliedDiscountPercent,
-        total_price: total,
-        platform: selectedPlatform,
-        earned_gifts: earnedGifts,
-        lot_desc: lotFullDesc,
-        expires_in_minutes: 10,
-        created_at: Date.now()
-      };
-
-      // Set 10-minute expiry in localStorage (10 * 60 * 1000 ms)
-      const expiryTimestamp = Date.now() + 10 * 60 * 1000;
-      localStorage.setItem("sk_cart_expires_at", expiryTimestamp.toString());
-      localStorage.setItem("sk_active_lot_title", personalLotTitle);
-      localStorage.setItem("sk_active_lot_price", total.toString());
-
-      // FunPay direct link: default fallback
-      let funpayOfferUrl = "https://funpay.com/users/5455785/";
-
-      const submitBtn = document.querySelector("#cart-modal .btn-submit");
-      const originalSubmitText = submitBtn ? submitBtn.innerText : "Оформить заказ";
-      if (submitBtn) {
-        submitBtn.innerText = currentLang === 'en' ? "Creating lot on FunPay..." : "Создаем лот на FunPay...";
-        submitBtn.style.opacity = "0.7";
-        submitBtn.style.pointerEvents = "none";
-      }
-
-      try {
-        let lotGenerated = false;
-        const reqId = "req_" + Date.now() + "_" + Math.random().toString(36).substr(2, 6);
-        const fbUrl = `https://myproj-37ea2-default-rtdb.firebaseio.com/lot_requests/${reqId}.json`;
-
-        if (window.fetch) {
-          // 1. Посылаем запрос в облачную очередь Firebase на VDS
-          try {
-            let tgUserId = getResolvedTelegramUserId();
-            
-            // Update Promocode usage in Firebase
-            if (appliedPromoCode) {
-              try {
-                const pCode = appliedPromoCode;
-                const pFetch = await fetch(`https://myproj-37ea2-default-rtdb.firebaseio.com/promocodes/${pCode}.json`);
-                if (pFetch.ok) {
-                  const curPData = await pFetch.json();
-                  if (curPData && typeof curPData === 'object') {
-                    const newCount = (curPData.used_count || 0) + 1;
-                    const uUsers = curPData.used_users || {};
-                    if (tgUserId) {
-                      uUsers[String(tgUserId)] = (uUsers[String(tgUserId)] || 0) + 1;
-                    }
-                    await fetch(`https://myproj-37ea2-default-rtdb.firebaseio.com/promocodes/${pCode}.json`, {
-                      method: 'PATCH',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ used_count: newCount, used_users: uUsers })
-                    });
-                  }
-                }
-              } catch(promoUpdErr) {
-                console.warn("Promo usage update error:", promoUpdErr);
-              }
-            }
-
-            await fetch(fbUrl, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                status: "pending",
-                lot_title: personalLotTitle,
-                total_price: total,
-                lot_desc: lotFullDesc,
-                expires_in_minutes: 10,
-                items: payload.items,
-                earned_gifts: earnedGifts,
-                platform: selectedPlatform,
-                tg_user_id: tgUserId,
-                created_at: Date.now()
-              })
-            });
-
-            // 2. Опрашиваем результат с VDS (до 10 секунд с интервалом 800мс)
-            for (let i = 0; i < 12; i++) {
-              await new Promise(r => setTimeout(r, 800));
-              try {
-                const resp = await fetch(fbUrl);
-                if (resp.ok) {
-                  const resData = await resp.json();
-                  if (resData && resData.status === "done" && resData.lot_url) {
-                    funpayOfferUrl = resData.lot_url;
-                    activeFunPayUrl = resData.lot_url;
-                    localStorage.setItem("sk_active_lot_url", resData.lot_url);
-                    lotGenerated = true;
-                    break;
-                  }
-                }
-              } catch(pollErr) {}
-            }
-          } catch(fbErr) {
-            console.warn("Firebase queue error:", fbErr);
-          }
-
-          // Запасная попытка через локальный сервер (если открыто с localhost)
-          if (!lotGenerated && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-            try {
-              const resp = await fetch('/api/create_personal_lot', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-              });
-              if (resp.ok) {
-                const res = await resp.json();
-                if (res && res.lot_url && res.lot_url.includes('/lots/offer?id=')) {
-                  funpayOfferUrl = res.lot_url;
-                  activeFunPayUrl = res.lot_url;
-                  localStorage.setItem("sk_active_lot_url", res.lot_url);
-                  lotGenerated = true;
-                }
-              }
-            } catch(e) {}
-          }
-        }
-        
-        if (lotGenerated) {
-          const successToast = currentLang === 'en' ? "✓ Lot created on FunPay" : "✓ Персональный лот создан на FunPay";
-          if (typeof showToast === 'function') showToast(successToast);
-        }
-      } catch(e) {
-        console.warn("Personal lot generation error:", e);
-      } finally {
-        if (submitBtn) {
-          submitBtn.innerText = originalSubmitText;
-          submitBtn.style.opacity = "";
-          submitBtn.style.pointerEvents = "";
-        }
-      }
-
-      if (tg && tg.sendData) {
-        payload.lot_url = funpayOfferUrl;
-        payload.offer_url = funpayOfferUrl;
-        tg.sendData(JSON.stringify(payload));
-      }
-
-      closeCartModal();
-      openPaymentExpiryModal(personalLotTitle, total, funpayOfferUrl);
-      updateFloatingOrderBar();
+      alert('Откройте магазин кнопкой в @solknightshop_bot для входа через Telegram.');
     }
 
 
@@ -3368,7 +3161,7 @@ window.UNLOCK_DB = {"characters":[{"id":"char_1","cid":1,"code":"Ranger","name":
       ? "/_preview/prices" : publicFunPayFeed;
     async function refreshVerifiedPrices() {
       try {
-        const r = await fetch(funPayFeed, {cache:"no-store",signal:AbortSignal.timeout(9000)});
+        const r = await (funPayFeed.startsWith("/") ? fetch : solkniFirebase.request)(funPayFeed, {cache:"no-store",signal:AbortSignal.timeout(9000)});
         if (r.ok) setFunPayPrices(await r.json());
       } catch {}
       refreshFunPayUI();
@@ -3377,42 +3170,20 @@ window.UNLOCK_DB = {"characters":[{"id":"char_1","cid":1,"code":"Ranger","name":
       refreshVerifiedPrices();
       if (!window._fpPeriodicRefresh) window._fpPeriodicRefresh = setInterval(refreshVerifiedPrices,45000);
       try {
-        const resp = await fetch("https://myproj-37ea2-default-rtdb.firebaseio.com/prices.json?t=" + Date.now());
+        const resp = await solkniFirebase.request("https://myproj-37ea2-default-rtdb.firebaseio.com/prices.json?t=" + Date.now());
         if (resp.ok) {
           const pricesMap = await resp.json();
           applyPricesMap(pricesMap);
         }
       } catch(e) {}
 
-      try {
-        const pResp = await fetch("https://myproj-37ea2-default-rtdb.firebaseio.com/promocodes.json?t=" + Date.now());
-        if (pResp.ok) {
-          const promosMap = await pResp.json();
-          if (promosMap && typeof promosMap === "object") {
-            window._dynamicPromos = promosMap;
-          }
-        }
-      } catch(e) {}
-
-      // Connect Realtime SSE Stream for instant updates without page refresh
-      if (typeof window.EventSource !== 'undefined' && !window._fbPricesSource) {
+      if (!window._shopPricePoll) window._shopPricePoll = setInterval(async () => {
+        if (document.hidden) return;
         try {
-          window._fbPricesSource = new EventSource("https://myproj-37ea2-default-rtdb.firebaseio.com/prices.json");
-          window._fbPricesSource.addEventListener("put", function(e) {
-            try {
-              const payload = JSON.parse(e.data);
-              if (payload.path === "/") {
-                applyPricesMap(payload.data);
-              } else if (payload.path && payload.path.length > 1) {
-                const pid = payload.path.substring(1);
-                const obj = {};
-                obj[pid] = payload.data;
-                applyPricesMap(obj);
-              }
-            } catch(err) {}
-          });
-        } catch(err) {}
-      }
+          const response = await solkniFirebase.request("https://myproj-37ea2-default-rtdb.firebaseio.com/prices.json", {cache:'no-store',signal:AbortSignal.timeout(9000)});
+          if (response.ok) applyPricesMap(await response.json());
+        } catch {}
+      }, 45000);
     }
 
     // Startup runner
@@ -3458,7 +3229,7 @@ window.UNLOCK_DB = {"characters":[{"id":"char_1","cid":1,"code":"Ranger","name":
 
 <section id="account-panel" class="account-panel" hidden aria-label="Личный кабинет"><div class="account-inner"><div class="account-top"><button class="icon-btn account-back" type="button" onclick="closeAccount()" aria-label="Назад в магазин"><span class="ui-icon" data-icon="back"></span></button><span class="account-top-title">Личный кабинет</span><span class="account-top-spacer"></span></div><div class="profile-card"><span class="profile-avatar" id="profile-avatar" aria-hidden="true">S</span><div class="profile-meta"><p class="profile-eyebrow">Твой SolKni</p><h1 id="profile-name" class="profile-name">Личный кабинет</h1><p id="profile-handle" class="profile-handle">Войди через Telegram</p></div></div><div class="account-stats"><div class="account-stat"><strong id="profile-spent">—</strong><span>оплачено за всё время</span></div><div class="account-stat"><strong id="profile-average">—</strong><span>средний чек</span></div><div class="account-stat"><strong id="profile-count">—</strong><span>оплаченных заказов</span></div><button class="account-stat is-link" type="button" onclick="closeAccount();openCartModal()"><strong id="profile-cart">0</strong><span>товаров в корзине →</span></button></div><button id="account-open-order" class="btn btn-gold btn-block account-action" type="button" onclick="accountOpenOrder()" hidden><span class="ui-icon" data-icon="receipt"></span><span>Открыть текущий заказ</span></button><p class="account-caption">Аккаунт привязан к Telegram ID. Имя можно менять — покупки и корзина останутся с тобой.</p><details class="profile-details"><summary>Вся статистика покупок</summary><dl id="profile-stat-details"></dl></details><h2 class="account-h2">История заказов</h2><div id="profile-orders" class="profile-orders"><p class="account-empty">Открой магазин кнопкой в @solknightshop_bot, чтобы войти в свой аккаунт.</p><a class="btn btn-primary btn-block account-action" href="https://t.me/solknightshop_bot">Войти через Telegram ↗</a></div></div></section><script>/* Shared Telegram account. Only signed initData is accepted by the server. */
 (()=>{'use strict';
-const FIRE='https://myproj-37ea2-default-rtdb.firebaseio.com/_shop_account_v1';
+const FIRE='https://myproj-37ea2-default-rtdb.firebaseio.com/_shop_web_v2';
 const PUB={"kty": "RSA", "n": "yrj4lD0CY0w29Og42cCLjaM26PGC7RFwT8xibBA7iAZgYaFMh6urtGFMzyfJJ0Dm9oEnoLNE1Z90ywzstP3MPETyvNbYXKkmVKs1s9bOd7Eb_XFI-oPdfc8bb_by-F1cqSqewSdQZPchigdngm4g3DgQ6x_mphK_ZHQykT4_Prk8ZGEFi2IWHko7l4ALIc1aXs2n2R_RS8aNQ2e9hpkN2KNL8ZuGV2WLC3-e-jEYMKK4pQw5OIYkedR5rZpkM7zg8ojz0U_oZGzdMdjo7BwnO7puPIrLCz7Q1NXgRd1qC2mGOET2VMJzc8pjanolp8VbViSLyxNTIRT6WdSP0dUjJQ", "e": "AQAB", "alg": "RSA-OAEP-256", "ext": true};
 const enc=new TextEncoder(),dec=new TextDecoder();let model=null,revision='',busy=false,dirty=false,ready=false,sequence=0,queued=false;
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
@@ -3467,17 +3238,24 @@ const $=s=>document.getElementById(s);
 const init=()=>window.Telegram?.WebApp?.initData||new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')||'';
 async function rpc(op,extra={}){
  const id=crypto.randomUUID().replaceAll('-','');const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
- const iv=crypto.getRandomValues(new Uint8Array(12));const aad=enc.encode(id);
+ const session=await solkniFirebase.getSession();
+ const requestId=`${session.localId}_${id}`;
+ const iv=crypto.getRandomValues(new Uint8Array(12));const aad=enc.encode(requestId);
  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,enc.encode(JSON.stringify({op,initData:init(),created:Date.now()/1000,...extra})));
  const pub=await crypto.subtle.importKey('jwk',PUB,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
  const wrapped=await crypto.subtle.encrypt('RSA-OAEP',pub,await crypto.subtle.exportKey('raw',key));
- const request=await fetch(`${FIRE}/requests/${id}.json`,{method:'PUT',body:JSON.stringify({key:b64(wrapped),iv:b64(iv),data:b64(data)})});if(!request.ok)throw Error('Сервер недоступен');
- try{for(let n=0;n<35;n++){
-  await new Promise(r=>setTimeout(r,900));const r=await fetch(`${FIRE}/responses/${id}.json`);if(!r.ok)throw Error('Нет связи с магазином');const v=await r.json();if(!v)continue;
-  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv),additionalData:aad},key,unb64(v.data));
-  fetch(`${FIRE}/responses/${id}.json`,{method:'DELETE'}).catch(()=>{});return JSON.parse(dec.decode(raw));
- }throw Error('Магазин пока не ответил. Повторите через несколько секунд.');}
- finally{fetch(`${FIRE}/requests/${id}.json`,{method:'DELETE'}).catch(()=>{});}
+ const request=await solkniFirebase.request(`${FIRE}/requests/${requestId}.json`,
+  {method:'PUT',body:JSON.stringify({key:b64(wrapped),iv:b64(iv),data:b64(data)}),signal:AbortSignal.timeout(9000)});
+ if(!request.ok)throw Error('Сервер недоступен');
+ for(let n=0;n<30;n++){
+  if(n)await new Promise(r=>setTimeout(r,700));
+  const response=await solkniFirebase.request(`${FIRE}/responses/${requestId}.json`,{cache:'no-store',signal:AbortSignal.timeout(9000)});
+  if(!response.ok)throw Error('Нет связи с магазином');
+  const value=await response.json();if(!value)continue;
+  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(value.iv),additionalData:aad},key,unb64(value.data));
+  return JSON.parse(dec.decode(raw));
+ }
+ throw Error('Магазин пока не ответил. Повторите через несколько секунд.');
 }
 function status(text,error=false){$('account-sync').textContent=text;$('account-sync').classList.toggle('error',error);}
 function repaint(v,applyCart=true){
@@ -3486,7 +3264,9 @@ function repaint(v,applyCart=true){
  if(applyCart){
  cart=(v.state.cart||[]).map((x,n)=>{const p=PRODUCTS.find(p=>p.id===x.id)||{};return {cart_id:`shared_${n}`,id:x.id,details:x.details,qty:x.qty,unit_price:x.unit,price:x.unit,name:(p.name||x.id)+(x.details?' · '+x.details.name:''),desc:x.details?.char_name_ru||p.desc||'',sprite:x.details?.sprite||p.icon,max_qty:p.max_qty||1};});
  selectedPlatform=v.state.platform||'android';appliedPromoCode=v.state.promo||'';
- if(typeof appliedDiscount!=='undefined')appliedDiscount=v.state.discount||0;
+ appliedDiscountPercent=Number(v.state.discount)||0;
+ appliedPromoObject=null;
+ if(typeof updateCartPromoUI==='function')updateCartPromoUI();
  const codes={200:['gems_5k','fish_30'],400:['gems_15k','fish_60','season_1k']};selectedGifts={200:null,400:null};for(const tier of [200,400]){const i=v.state.gifts?.[tier];if(Number.isInteger(i))selectedGifts[tier]=codes[tier][i];}
  originalSave();updateCartBadge();if($('cart-modal').style.display==='flex')renderCartItems();
  }
@@ -3520,7 +3300,20 @@ window.openAccount=function(){ $('account-panel').hidden=false;document.body.sty
 window.closeAccount=function(){$('account-panel').hidden=true;document.body.style.overflow='';};
 window.accountOpenOrder=function(){if(model?.order?.url)window.Telegram?.WebApp?.openLink(model.order.url);else window.Telegram?.WebApp?.openTelegramLink('https://t.me/solknightshop_bot');};
 const originalPlatform=selectPlatform;selectPlatform=function(p){originalPlatform(p);saveCartToStorage();};
-const legacyCheckout=submitCartOrder;
+applyCartPromoCode=async function(){
+ const input=$('cart-promo-input'),code=input?.value.trim().toUpperCase();
+ if(!code){input?.focus();return;}
+ if(!ready||busy){status('Дождитесь подключения к магазину через Telegram.',true);return;}
+ busy=true;
+ try{
+  const result=await rpc('promo',{...payload(),promo:code});
+  if(!result.ok)throw Error(result.message||'Промокод недействителен.');
+  appliedPromoCode=code;appliedDiscountPercent=result.discount;appliedPromoObject=null;
+  saveCartToStorage();updateCartPromoUI();renderCartItems();
+  if(typeof showToast==='function')showToast(`Промокод применён: −${result.discount}%`);
+ }catch(error){status(error.message,true);if(typeof showToast==='function')showToast(error.message);}
+ finally{busy=false;}
+};
 submitCartOrder=async function(){
  if(!ready){alert('Откройте магазин кнопкой в @solknightshop_bot для входа через Telegram.');return;}
  if(busy){alert('Дождитесь синхронизации корзины.');return;}
@@ -3881,7 +3674,7 @@ window.cartGoBack=function(){
   }
   async function initSitePopups() {
     try {
-      const resp = await fetch(POPUPS_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      const resp = await solkniFirebase.request(POPUPS_URL + '?t=' + Date.now(), { cache: 'no-store' });
       if (!resp.ok) return;
       const data = await resp.json();
       const list = Array.isArray(data?.popups) ? data.popups : [];
