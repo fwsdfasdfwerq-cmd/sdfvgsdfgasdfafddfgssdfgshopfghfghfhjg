@@ -135,6 +135,10 @@ input{font-size:16px}
 .account-sync::before{content:"";flex:none;width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--pos)}
 .account-sync.error{color:var(--fg-2)}
 .account-sync.error::before{background:var(--neg)}
+.cart-sync-feedback{height:0;overflow:hidden;font-size:13px;color:var(--fg-2)}
+.cart-sync-feedback.is-visible{height:auto;padding:6px 0}
+.cart-sync-feedback.error{color:var(--neg)}
+.cart-checkout-dock .btn-submit[aria-busy="true"]{opacity:.7;pointer-events:none}
 
 /* Sections */
 .block{margin-top:28px}
@@ -995,6 +999,7 @@ window.solkniFirebase = (() => {
         <button type="button" class="cart-promo-action-btn btn-apply" id="cart-promo-action-btn" onclick="toggleCartPromo()" title="Применить промокод"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></button>
       </div>
       <div class="cart-promo-hint" id="cart-promo-hint"></div>
+      <div class="cart-sync-feedback" id="cart-sync-feedback" role="status"></div>
 
       <div class="sheet-footer cart-checkout-dock">
         <div class="cart-checkout-summary">
@@ -3231,7 +3236,7 @@ window.UNLOCK_DB = {"characters":[{"id":"char_1","cid":1,"code":"Ranger","name":
 (()=>{'use strict';
 const FIRE='https://myproj-37ea2-default-rtdb.firebaseio.com/_shop_web_v2';
 const PUB={"kty": "RSA", "n": "yrj4lD0CY0w29Og42cCLjaM26PGC7RFwT8xibBA7iAZgYaFMh6urtGFMzyfJJ0Dm9oEnoLNE1Z90ywzstP3MPETyvNbYXKkmVKs1s9bOd7Eb_XFI-oPdfc8bb_by-F1cqSqewSdQZPchigdngm4g3DgQ6x_mphK_ZHQykT4_Prk8ZGEFi2IWHko7l4ALIc1aXs2n2R_RS8aNQ2e9hpkN2KNL8ZuGV2WLC3-e-jEYMKK4pQw5OIYkedR5rZpkM7zg8ojz0U_oZGzdMdjo7BwnO7puPIrLCz7Q1NXgRd1qC2mGOET2VMJzc8pjanolp8VbViSLyxNTIRT6WdSP0dUjJQ", "e": "AQAB", "alg": "RSA-OAEP-256", "ext": true};
-const enc=new TextEncoder(),dec=new TextDecoder();let model=null,revision='',busy=false,dirty=false,ready=false,sequence=0,queued=false;
+const enc=new TextEncoder(),dec=new TextDecoder();
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const $=s=>document.getElementById(s);
@@ -3248,7 +3253,7 @@ async function rpc(op,extra={}){
   {method:'PUT',body:JSON.stringify({key:b64(wrapped),iv:b64(iv),data:b64(data)}),signal:AbortSignal.timeout(9000)});
  if(!request.ok)throw Error('Сервер недоступен');
  for(let n=0;n<30;n++){
-  if(n)await new Promise(r=>setTimeout(r,700));
+  if(n)await new Promise(resolve=>setTimeout(resolve,n <= 3 ? 350 : 700));
   const response=await solkniFirebase.request(`${FIRE}/responses/${requestId}.json`,{cache:'no-store',signal:AbortSignal.timeout(9000)});
   if(!response.ok)throw Error('Нет связи с магазином');
   const value=await response.json();if(!value)continue;
@@ -3257,7 +3262,6 @@ async function rpc(op,extra={}){
  }
  throw Error('Магазин пока не ответил. Повторите через несколько секунд.');
 }
-function status(text,error=false){$('account-sync').textContent=text;$('account-sync').classList.toggle('error',error);}
 function repaint(v,applyCart=true){
  model=v;revision=v.revision;const p=v.profile||{};$('account-name').textContent=p.first_name||p.username||'Покупатель';$('profile-name').textContent=[p.first_name,p.last_name].filter(Boolean).join(' ')||'Покупатель';$('profile-handle').textContent=(p.username?'@'+p.username+' · ':'')+'ID '+p.id;
  $('account-avatar').textContent=(p.first_name||p.username||'S').slice(0,1).toUpperCase();
@@ -3267,8 +3271,10 @@ function repaint(v,applyCart=true){
  appliedDiscountPercent=Number(v.state.discount)||0;
  appliedPromoObject=null;
  if(typeof updateCartPromoUI==='function')updateCartPromoUI();
- const codes={200:['gems_5k','fish_30'],400:['gems_15k','fish_60','season_1k']};selectedGifts={200:null,400:null};for(const tier of [200,400]){const i=v.state.gifts?.[tier];if(Number.isInteger(i))selectedGifts[tier]=codes[tier][i];}
- originalSave();updateCartBadge();if($('cart-modal').style.display==='flex')renderCartItems();
+ selectedGifts={200:null,400:null};
+ for(const tier of [200,400])selectedGifts[tier]=giftOptions[tier][v.state.gifts?.[tier]]??null;
+ queuedState=JSON.stringify({...payload(), revision:''});
+ updateCartView();
  }
  const stats=v.stats;const rub=n=>Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
  $('profile-count').textContent=stats?stats.paid_orders:'—';
@@ -3277,56 +3283,312 @@ function repaint(v,applyCart=true){
  const details=$('profile-stat-details');details.replaceChildren();
  if(stats){for(const [label,value] of [['Куплено товаров',stats.items_bought],['Разных услуг',stats.unique_services],['Крупнейший заказ',rub(stats.max_order)],['Сэкономлено',rub(stats.savings_total)],['Всего заказов',stats.orders_total],['Отменено',stats.cancelled_orders],['Дней с нами',stats.member_days]]){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;details.append(dt,dd);}}
  else{details.textContent='Статистика появится после обновления сервера.';}
- $('profile-cart').textContent=(v.state.cart||[]).reduce((n,x)=>n+x.qty,0);
+ cartCount();
  const list=$('profile-orders');list.replaceChildren();
  const labels={paid:'✅ Оплачен',pending:'⏳ Ожидает оплаты',cancelled:'Отменён',expired:'Срок истёк'};
  for(const o of v.orders){const row=document.createElement('article');row.className='account-order';const head=document.createElement('strong');head.textContent=`${labels[o.status]||'Заказ создан'} · ${o.total} ₽`;row.append(head);const text=document.createElement('p');text.textContent=(o.items||[]).map(x=>x.name).join(' · ');row.append(text);if(o.url&&/^https:\/\/funpay\.com\//.test(o.url)){const a=document.createElement('a');a.href=o.url;a.target='_blank';a.rel='noopener';a.textContent='Открыть заказ ↗';row.append(a);}list.append(row);}
  if(!v.orders.length){const p=document.createElement('p');p.className='account-empty';p.textContent='Здесь появятся твои заказы. Начни с первого апгрейда ⚔️';list.append(p);}
  $('account-open-order').hidden=!v.order;
- status(v.order?'⏳ Заказ ожидает оплаты':'✓ Корзина синхронизирована');
+ status(v.order
+  ? (currentLang==='en'?'Order awaiting payment':'⏳ Заказ ожидает оплаты')
+  : (currentLang==='en'?'✓ Connected to Telegram':'✓ Подключено к Telegram'));
 }
-const originalSave=saveCartToStorage;
-saveCartToStorage=function(){originalSave();if(ready){dirty=true;sequence++;status('Сохраняем корзину…');clearTimeout(window._accountDebounce);window._accountDebounce=setTimeout(sync,350);}};
-function payload(){const codes={200:['gems_5k','fish_30'],400:['gems_15k','fish_60','season_1k']};const gifts={};for(const tier of [200,400]){const i=codes[tier].indexOf(selectedGifts[tier]);if(i>=0)gifts[tier]=i;}return {revision,cart:cart.map(x=>({id:x.id,qty:x.qty||1,details:x.details?{id:x.details.id}:null})),platform:selectedPlatform,promo:appliedPromoCode||'',gifts};}
-async function sync(){
- if(!ready||document.hidden)return;if(busy){queued=true;return;}busy=true;const version=sequence,write=dirty;
- try{const v=await rpc(write?'cart':'get',write?payload():{});
-  if(v.conflict){dirty=false;repaint(v);status('Корзина изменилась в боте. Загружена актуальная версия.');}
-  else if(!v.ok){throw Error(v.message||'Не удалось сохранить корзину');}
-  else {if(version===sequence){dirty=false;repaint(v);}else{revision=v.revision;queued=true;}}
- }catch(e){status(e.message,true);}finally{busy=false;if(queued){queued=false;setTimeout(sync,200);}}
+// JavaScript, SolKni storefront Mini App, shared-cart synchronization.
+const originalSave = saveCartToStorage;
+const originalPlatform = selectPlatform;
+const originalOpenCart = openCartModal;
+const giftOptions = {200: ['gems_5k', 'fish_30'], 400: ['gems_15k', 'fish_60', 'season_1k']};
+let model = null, revision = '', ready = false, sequence = 0, saved = 0;
+let readTask, writeTask, startTask, action, saveTimer;
+let refreshGeneration = 0, saveError = '';
+
+function status(text, error = false) {
+  const node = $('account-sync');
+  if (node.textContent !== text) node.textContent = text;
+  node.classList.toggle('error', error);
 }
-window.openAccount=function(){ $('account-panel').hidden=false;document.body.style.overflow='hidden';sync();};
-window.closeAccount=function(){$('account-panel').hidden=true;document.body.style.overflow='';};
-window.accountOpenOrder=function(){if(model?.order?.url)window.Telegram?.WebApp?.openLink(model.order.url);else window.Telegram?.WebApp?.openTelegramLink('https://t.me/solknightshop_bot');};
-const originalPlatform=selectPlatform;selectPlatform=function(p){originalPlatform(p);saveCartToStorage();};
-applyCartPromoCode=async function(){
- const input=$('cart-promo-input'),code=input?.value.trim().toUpperCase();
- if(!code){input?.focus();return;}
- if(!ready||busy){status('Дождитесь подключения к магазину через Telegram.',true);return;}
- busy=true;
- try{
-  const result=await rpc('promo',{...payload(),promo:code});
-  if(!result.ok)throw Error(result.message||'Промокод недействителен.');
-  appliedPromoCode=code;appliedDiscountPercent=result.discount;appliedPromoObject=null;
-  saveCartToStorage();updateCartPromoUI();renderCartItems();
-  if(typeof showToast==='function')showToast(`Промокод применён: −${result.discount}%`);
- }catch(error){status(error.message,true);if(typeof showToast==='function')showToast(error.message);}
- finally{busy=false;}
+
+function cartFeedback(text = '', error = false) {
+  const node = $('cart-sync-feedback');
+  if (node.textContent !== text) node.textContent = text;
+  node.classList.toggle('error', error);
+  node.classList.toggle('is-visible', Boolean(text));
+}
+
+function cartCount() {
+  $('profile-cart').textContent = cart.reduce((total, item) => total + (item.qty || 1), 0);
+}
+
+function updateCartView() {
+  originalSave();
+  cartCount();
+  updateCartBadge();
+  if ($('cart-modal').style.display === 'flex') renderCartItems();
+}
+
+function payload() {
+  const gifts = {};
+  for (const tier of [200, 400]) {
+    const index = giftOptions[tier].indexOf(selectedGifts[tier]);
+    if (index >= 0) gifts[tier] = index;
+  }
+  return {
+    revision,
+    cart: cart.map(item => ({id:item.id, qty:item.qty || 1, details:item.details ? {id:item.details.id} : null})),
+    platform: selectedPlatform,
+    promo: appliedPromoCode || '',
+    gifts,
+  };
+}
+
+function cartLineKey(item) {
+  return JSON.stringify([item.id, String(item.details?.id ?? '')]);
+}
+
+function restoreInitialEdits(before, local, rows, discount) {
+  const initial = new Map(before.cart.map(item => [cartLineKey(item), item]));
+  const edited = new Map(local.cart.map(item => [cartLineKey(item), item]));
+  const merged = new Map(cart.map(item => [cartLineKey(item), item]));
+  let changed = false;
+  for (const key of initial.keys()) {
+    if (!edited.has(key)) changed = merged.delete(key) || changed;
+  }
+  for (const row of rows) {
+    const key = cartLineKey(row);
+    const qty = edited.get(key)?.qty;
+    if (qty === initial.get(key)?.qty || qty === merged.get(key)?.qty) continue;
+    merged.set(key, {...row, cart_id: merged.get(key)?.cart_id ?? crypto.randomUUID(), qty});
+    changed = true;
+  }
+  if (local.platform !== before.platform && local.platform !== selectedPlatform) {
+    selectedPlatform = local.platform;
+    changed = true;
+  }
+  if (local.promo !== before.promo && local.promo !== appliedPromoCode) {
+    appliedPromoCode = local.promo;
+    appliedDiscountPercent = discount;
+    changed = true;
+  }
+  for (const tier of [200, 400]) {
+    const gift = giftOptions[tier][local.gifts[tier]] ?? null;
+    if (local.gifts[tier] === before.gifts[tier] || gift === selectedGifts[tier]) continue;
+    selectedGifts[tier] = gift;
+    changed = true;
+  }
+  if (changed) {
+    cart = [...merged.values()];
+    updateCartPromoUI();
+    updateCartView();
+  }
+  return changed;
+}
+
+const initialCart = payload();
+let queuedState = JSON.stringify(initialCart);
+
+saveCartToStorage = function () {
+  originalSave();
+  cartCount();
+  if (!init()) return;
+  const state = JSON.stringify({...payload(), revision: ''});
+  if (state === queuedState) return;
+  queuedState = state;
+  sequence++;
+  saveError = '';
+  if (!action) cartFeedback();
+  if (ready && !action) scheduleSave();
 };
-submitCartOrder=async function(){
- if(!ready){alert('Откройте магазин кнопкой в @solknightshop_bot для входа через Telegram.');return;}
- if(busy){alert('Дождитесь синхронизации корзины.');return;}
- dirty=true;await sync();if(dirty)return;busy=true;status('Создаём заказ…');
- try{const v=await rpc('checkout',{revision});if(!v.ok)throw Error(v.message||'Корзина обновилась — проверьте заказ.');repaint(v);openAccount();status('Заказ создан. Ссылка на оплату появится в личном кабинете и боте.');}
- catch(e){alert(e.message);status(e.message,true);}finally{busy=false;}
-};
-async function start(){
- $('account-sync').textContent='Вход через Telegram…';
- if(!init()){status('Открой через @solknightshop_bot — корзина и покупки будут с тобой');$('account-name').textContent='Войти через Telegram';return;}
- try{const v=await rpc('get');if(!v.ok)throw Error(v.message);repaint(v);ready=true;setInterval(sync,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});}
- catch(e){status(e.message,true);$('account-name').textContent='Повторить вход';$('account-pill').onclick=start;}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    if (!action) void flushCart();
+  }, 90);
 }
+
+function flushCart() {
+  clearTimeout(saveTimer);
+  if (!ready || sequence === saved) return Promise.resolve(true);
+  if (writeTask) return writeTask;
+  writeTask = drainCart().finally(() => { writeTask = null; });
+  return writeTask;
+}
+
+async function drainCart() {
+  while (saved < sequence) {
+    const version = sequence;
+    const sent = payload();
+    try {
+      const result = await rpc('cart', sent);
+      if (result.conflict || (result.order && !result.ok)) {
+        saved = sequence;
+        repaint(result);
+        saveError = result.message || (currentLang === 'en'
+          ? 'The cart changed in Telegram. Review the current items.'
+          : 'Корзина изменилась в боте. Проверьте её содержимое.');
+        cartFeedback(saveError, true);
+        return false;
+      }
+      if (!result.ok) throw Error(result.message || 'Не удалось сохранить корзину');
+      saved = version;
+      repaint(result, version === sequence);
+    } catch (error) {
+      saveError = error.message;
+      cartFeedback(saveError, true);
+      status(saveError, true);
+      return false;
+    }
+  }
+  saveError = '';
+  if (!action) cartFeedback();
+  return true;
+}
+
+function refreshCart() {
+  if (!ready || document.hidden || action || sequence !== saved || writeTask || readTask) return;
+  const version = sequence, generation = refreshGeneration;
+  readTask = rpc('get').then(result => {
+    if (result.ok && version === sequence && generation === refreshGeneration && !action) {
+      repaint(result, revision !== result.revision);
+    }
+  }).catch(() => {}).finally(() => { readTask = null; });
+}
+
+window.openAccount = function () {
+  $('account-panel').hidden = false;
+  document.body.style.overflow = 'hidden';
+  refreshCart();
+};
+window.closeAccount = function () {
+  $('account-panel').hidden = true;
+  document.body.style.overflow = '';
+};
+window.accountOpenOrder = function () {
+  if (model?.order?.url) window.Telegram?.WebApp?.openLink(model.order.url);
+  else window.Telegram?.WebApp?.openTelegramLink('https://t.me/solknightshop_bot');
+};
+openCartModal = function () {
+  originalOpenCart();
+  if (ready && sequence !== saved && !action) void flushCart();
+  else refreshCart();
+};
+selectPlatform = function (platform) {
+  originalPlatform(platform);
+  saveCartToStorage();
+};
+
+applyCartPromoCode = async function () {
+  const input = $('cart-promo-input'), code = input?.value.trim().toUpperCase();
+  if (!code) { input?.focus(); return; }
+  if (action) return;
+  if (!ready) {
+    cartFeedback(currentLang === 'en' ? 'Open the shop in Telegram.' : 'Откройте магазин через Telegram.', true);
+    return;
+  }
+  action = 'promo';
+  refreshGeneration++;
+  try {
+    if (!await flushCart()) return;
+    const version = sequence;
+    const result = await rpc('promo', {...payload(), promo:code});
+    if (version !== sequence) return;
+    if (result.conflict) repaint(result);
+    if (!result.ok) throw Error(result.message || (currentLang === 'en'
+      ? 'Review your cart and try the promo code again.'
+      : 'Проверьте корзину и попробуйте применить промокод ещё раз.'));
+    appliedPromoCode = code;
+    appliedDiscountPercent = result.discount;
+    appliedPromoObject = null;
+    saveCartToStorage();
+    updateCartPromoUI();
+    renderCartItems();
+    if (typeof showToast === 'function') showToast(currentLang === 'en'
+      ? `Promo code applied: −${result.discount}%` : `Промокод применён: −${result.discount}%`);
+  } catch (error) {
+    cartFeedback(error.message, true);
+  } finally {
+    action = null;
+    if (sequence !== saved && !saveError) scheduleSave();
+  }
+};
+
+submitCartOrder = async function () {
+  if (action) return;
+  if (!init()) {
+    alert(currentLang === 'en' ? 'Open the shop in @solknightshop_bot.' : 'Откройте магазин кнопкой в @solknightshop_bot.');
+    return;
+  }
+  action = 'checkout';
+  refreshGeneration++;
+  const button = $('cart-modal').querySelector('.btn-submit');
+  button?.setAttribute('aria-busy', 'true');
+  cartFeedback(currentLang === 'en' ? 'Preparing your order…' : 'Готовим заказ…');
+  try {
+    if (!ready && !await start()) throw Error(currentLang === 'en'
+      ? 'The shop is temporarily unavailable.' : 'Магазин временно недоступен.');
+    if (!await flushCart()) return;
+    if (sequence !== saved && !await flushCart()) return;
+    const result = await rpc('checkout', {revision});
+    if (result.conflict) repaint(result);
+    if (!result.ok) throw Error(result.message || (currentLang === 'en'
+      ? 'The cart changed. Review it and try again.' : 'Корзина обновилась. Проверьте состав заказа.'));
+    // A created order freezes the server cart. Show it as the source of truth.
+    saved = sequence;
+    repaint(result);
+    cartFeedback();
+    window.openAccount();
+    status(currentLang === 'en'
+      ? 'Order created. The payment link will appear here and in the bot.'
+      : 'Заказ создан. Ссылка на оплату появится в личном кабинете и боте.');
+  } catch (error) {
+    cartFeedback(error.message, true);
+    status(error.message, true);
+  } finally {
+    button?.removeAttribute('aria-busy');
+    action = null;
+    if (sequence !== saved && !saveError) scheduleSave();
+  }
+};
+
+function start() {
+  if (ready) return Promise.resolve(true);
+  if (!init()) {
+    status('Открой через @solknightshop_bot — корзина и покупки будут с тобой');
+    $('account-name').textContent = 'Войти через Telegram';
+    return Promise.resolve(false);
+  }
+  if (startTask) return startTask;
+  status('Вход через Telegram…');
+  startTask = rpc('get').then(result => {
+    if (!result.ok) throw Error(result.message);
+    const local = payload(), rows = cart.slice(), discount = appliedDiscountPercent;
+    repaint(result);
+    saved = sequence;
+    if (sequence && !result.order && restoreInitialEdits(initialCart, local, rows, discount)) {
+      sequence++;
+      queuedState = JSON.stringify({...payload(), revision: ''});
+    }
+    ready = true;
+    if (sequence !== saved && !action) scheduleSave();
+    setInterval(() => {
+      if (sequence !== saved && !action && !document.hidden) void flushCart();
+      else refreshCart();
+    }, 5000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      if (sequence !== saved && !action) void flushCart();
+      else refreshCart();
+    });
+    return true;
+  }).catch(error => {
+    status(error.message, true);
+    $('account-name').textContent = 'Повторить вход';
+    $('account-pill').onclick = start;
+    return false;
+  }).finally(() => { startTask = null; });
+  return startTask;
+}
+
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script><script>
