@@ -904,12 +904,21 @@ body{isolation:isolate;background:transparent}
 .bar-grid img{display:block;margin:auto;width:64px;height:64px;object-fit:contain}
 @media(min-width:781px){.topbar{margin-bottom:20px}}
 @media(max-width:780px){
-  .topbar{flex-wrap:wrap;row-gap:14px;margin-bottom:16px}
-  .game-picker{order:3;flex:0 0 100%}
+  .topbar{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:14px 6px;margin-bottom:16px}
+  .topbar .logo{gap:8px}
+  .topbar .logo-text{font-size:clamp(14px,4.35vw,20px)}
+  .game-picker{order:3;grid-column:1/-1}
   .game-tab{flex:1 0 auto;padding:0 5px;gap:5px;font-size:clamp(12px,3.55vw,14px)}
   .game-tab img{width:27px;height:27px}
   .game-tab[data-target=owl] img{width:31px;height:31px}
   #game-scene{background-size:190% 112%;background-position:49% 100%}
+}
+@media(max-width:375px){
+  .topbar-actions{gap:6px}
+  .topbar .icon-btn,.topbar .logo-mark,.topbar .account-avatar{width:39px;height:40px}
+  .topbar .logo-text{font-size:14px}
+  .topbar .logo{gap:6px}
+  .game-tab{font-size:12px}
 }
 @media(max-width:360px){
   .shelf-name{padding:0 1px;font-size:11px}
@@ -918,6 +927,16 @@ body{isolation:isolate;background:transparent}
   .game-tab{padding:0 3px;gap:4px}
   .game-tab img,.game-tab[data-target=owl] img{width:23px;height:24px}
   .topbar{column-gap:4px}
+  .topbar .logo-text{font-size:13px}
+  .topbar .game-tab{font-size:11.5px}
+  .hero-title{font-size:22px}
+  .topbar-actions{gap:5px}
+}
+@media(max-width:329px){
+  .topbar .logo-mark{display:none}
+  .topbar .logo-text{font-size:16px}
+  .topbar .game-tab{font-size:11px}
+  .hero-title{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){.game-tab{transition:none}}
 
