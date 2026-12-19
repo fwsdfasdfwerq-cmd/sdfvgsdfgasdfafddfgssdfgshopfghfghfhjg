@@ -1015,6 +1015,7 @@ body{isolation:isolate;background:transparent}
           <button class="category-chip" id="btn-sets" type="button" onclick="switchCategory('sets')">Наборы</button>
           <button class="category-chip" id="btn-currency" type="button" onclick="switchCategory('currency')">Валюта</button>
           <button class="category-chip" id="btn-garden" type="button" onclick="switchCategory('garden')">Сад и ресурсы</button>
+          <button class="category-chip" id="btn-game_offers" type="button" onclick="switchCategory('game_offers')" style="display:none">Наборы из игры</button>
         </div>
       </div>
       <div class="catalog" id="products-list"></div>
@@ -1503,7 +1504,8 @@ paintGameTitle();
       single:   { ru: "Поштучно", en: "Singles", icon: "profile", tone: "blue" },
       sets:     { ru: "Наборы", en: "Sets", icon: "gift", tone: "violet" },
       currency: { ru: "Валюта", en: "Currency", icon: "gem", tone: "cyan" },
-      garden:   { ru: "Сад и ресурсы", en: "Garden & resources", icon: "leaf", tone: "green" }
+      garden:   { ru: "Сад и ресурсы", en: "Garden & resources", icon: "leaf", tone: "green" },
+      game_offers: { ru: "Наборы из игры", en: "In-game packs", icon: "gift", tone: "violet" }
     };
     let catalogSearchTerm = "";
     const ICON_FALLBACK_ATTR = `onerror="this.onerror=null;if(window.ASSET_ICONS && window.ASSET_ICONS['icons/knight.png']) this.src=window.ASSET_ICONS['icons/knight.png'];"`;
@@ -1555,7 +1557,7 @@ if(currentGame==='owl')return owlOverlaps(p).length?(en?'Included in selected bu
     function renderHits() {
       const rail = document.getElementById("hits-rail");
       if (!rail) return;
-      const hits = PRODUCTS.filter(p => p.hot && !p.hidden);
+      const hits = PRODUCTS.filter(p => p.hot && !p.hidden && !p.is_game_offer);
       const block = document.getElementById("hits-block");
       if (block) block.style.display = hits.length ? "" : "none";
       rail.innerHTML = hits.map(productCardHtml).join("");
@@ -1579,7 +1581,7 @@ if(currentGame==='owl')return owlOverlaps(p).length?(en?'Included in selected bu
 
     function productMatches(p, term) {
       if (!term) return true;
-      const hay = [p.name, p.name_en, p.desc, p.desc_en, p.included_ru, p.included_en].join(" ").toLowerCase();
+      const hay = [p.name, p.name_en, p.desc, p.desc_en, p.included_ru, p.included_en, p.sku].join(" ").toLowerCase();
       if(normalized(term).split(/\s+/).every(token=>normalized(hay).includes(token)))return true;
       return SEARCH_SYNONYMS.some(([re, word]) => re.test(term) && hay.includes(word));
     }
@@ -1634,7 +1636,8 @@ if(currentGame==='owl')return owlOverlaps(p).length?(en?'Included in selected bu
       if (!container) return;
       const en = currentLang === "en";
       const term = catalogSearchTerm.trim().toLowerCase();
-      const pool = PRODUCTS.filter(p => !p.hidden && (currentCategory === "all" || p.cat === currentCategory) && productMatches(p, term));
+      const _nowSec = Date.now() / 1000;
+      const pool = PRODUCTS.filter(p => !p.hidden && !(p.is_game_offer && p.end_time > 0 && _nowSec >= p.end_time) && (currentCategory === "all" ? (!p.is_game_offer || Boolean(term)) : p.cat === currentCategory) && productMatches(p, term));
       const gameHits = term ? searchGameItems(term) : [];
 
       const count = document.getElementById("catalog-count");
@@ -2641,7 +2644,12 @@ if(item.desc)dialog.querySelector('p').textContent+='\n'+(en?item.desc_en||item.
       } else {
         total = activeProduct.price;
       }
-      document.getElementById("m-price").innerText = `${total} ₽`;
+      if (activeProduct.is_game_offer && currentLang === "en" && activeProduct.price_usd) {
+        const usdQty = activeProduct.allow_qty ? currentModalQty : 1;
+        document.getElementById("m-price").innerText = `$${(Number(activeProduct.price_usd) * usdQty).toFixed(2)}`;
+      } else {
+        document.getElementById("m-price").innerText = `${total} ₽`;
+      }
     }
 
     function renderSelectedItems() {
@@ -3034,7 +3042,7 @@ if(currentGame==='owl')cart=cart.filter(row=>{
             ${qtyControls ? `<div class="ci-meta">${qtyControls}</div>` : ''}
           </div>
           <div class="ci-side">
-            <div class="ci-price">${itemCost}<span>₽</span></div>
+            <div class="ci-price">${(() => { const _gp = PRODUCTS.find(x => x.id === item.id); return (en && _gp && _gp.is_game_offer && _gp.price_usd) ? `$${(Number(_gp.price_usd) * itemQty).toFixed(2)}` : `${itemCost}<span>₽</span>`; })()}</div>
             <button class="ci-del cart-btn-del" type="button" onclick="event.stopPropagation(); confirmRemoveCartItem('${item.cart_id}')" aria-label="${en ? 'Remove' : 'Удалить'}">${TRASH}</button>
           </div>
         `;
@@ -3365,6 +3373,10 @@ if(currentGame==='owl')return;
       }
     }
     function funPayCardPrice(p) {
+      if (p && p.is_game_offer) {
+        if (currentLang === "en" && p.price_usd) return `$${Number(p.price_usd).toFixed(2)}`;
+        return p.price + " <span>₽</span>";
+      }
 if(currentGame==='owl' && !p.is_full_account)return formatFunPayPrice(p.price);
       const ids = Object.values(p.funpay_price_lots || {});
       if (!ids.length) return p.price + ' <span>₽</span>';
@@ -3381,8 +3393,102 @@ if(currentGame==='owl' && !p.is_full_account)return formatFunPayPrice(p.price);
       if (document.getElementById('cart-modal')?.style.display === 'flex') renderCartItems();
       if (typeof renderHeroArt === "function") renderHeroArt();
     }
+    let _gameOffersExpiryTimer = null;
+    let _lastLiveGameOffers = [];
+    function _escOfferText(v) {
+      return String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+    function syncGameOffersTabVisibility() {
+      const btn = document.getElementById("btn-game_offers");
+      if (!btn) return;
+      const nowSec = Date.now() / 1000;
+      const activeCnt = (typeof gameCatalogs !== "undefined" && gameCatalogs.sk)
+        ? gameCatalogs.sk.products.filter(p => p.is_game_offer && !(p.end_time > 0 && nowSec >= p.end_time)).length
+        : _lastLiveGameOffers.filter(p => !(p.end_time > 0 && nowSec >= p.end_time)).length;
+      const show = (currentGame === "sk") && activeCnt > 0;
+      btn.style.display = show ? "" : "none";
+      if (!show && currentCategory === "game_offers") {
+        switchCategory("all");
+      }
+    }
+    function applyGameOffersFeed(feed) {
+      if (!feed || typeof feed !== "object") return;
+      const nowSec = Date.now() / 1000;
+      const enabled = feed.enabled !== false;
+      const rawList = (enabled && Array.isArray(feed.offers)) ? feed.offers : [];
+      const fallbackIcon = (typeof gameCatalogs !== "undefined" && gameCatalogs.sk)
+        ? ((gameCatalogs.sk.products.find(p => p.id === "fp_all_in_one") || gameCatalogs.sk.products.find(p => p.cat === "sets") || {}).icon || "")
+        : ((PRODUCTS.find(p => p.id === "fp_all_in_one") || PRODUCTS.find(p => p.cat === "sets") || {}).icon || "");
+      const built = [];
+      let earliestEnd = 0;
+      for (const o of rawList) {
+        if (!o || !o.id || typeof o.price !== "number" || o.price <= 0) continue;
+        const et = Number(o.end_time || 0);
+        if (et > 0 && nowSec >= et) continue;
+        if (et > 0 && (!earliestEnd || et < earliestEnd)) earliestEnd = et;
+        built.push({
+          id: String(o.id),
+          service_id: String(o.service_id || o.id),
+          sku: String(o.sku || ""),
+          cat: "game_offers",
+          is_game_offer: true,
+          name: _escOfferText(o.name || o.id),
+          name_en: _escOfferText(o.name_en || o.name || o.id),
+          desc: String(o.desc || ""),
+          desc_en: String(o.desc_en || o.desc || ""),
+          included_ru: _escOfferText(o.included_ru || ""),
+          included_en: _escOfferText(o.included_en || o.included_ru || ""),
+          price: Number(o.price),
+          price_usd: o.price_usd ? Number(o.price_usd) : null,
+          max_qty: 1,
+          allow_qty: false,
+          hot: false,
+          hidden: false,
+          sort_order: Number(o.sort_order || 100),
+          end_time: et,
+          icon: fallbackIcon
+        });
+      }
+      built.sort((a, b) => (a.sort_order - b.sort_order) || a.id.localeCompare(b.id));
+      _lastLiveGameOffers = built;
+      if (typeof gameCatalogs !== "undefined" && gameCatalogs.sk) {
+        const baseSk = gameCatalogs.sk.products.filter(p => !p.is_game_offer);
+        gameCatalogs.sk.products = baseSk.concat(built);
+        if (currentGame === "sk") {
+          PRODUCTS.splice(0, PRODUCTS.length, ...gameCatalogs.sk.products);
+        }
+      } else if (currentGame === "sk") {
+        const baseNow = PRODUCTS.filter(p => !p.is_game_offer);
+        PRODUCTS.splice(0, PRODUCTS.length, ...baseNow, ...built);
+      }
+      if (currentGame === "sk") {
+        for (const item of cart) {
+          const p = built.find(x => x.id === item.id);
+          if (p) { item.unit_price = p.price; item.price = p.price; }
+        }
+      }
+      syncGameOffersTabVisibility();
+      if (typeof window.repaintShell === "function") {
+        try { if (typeof paintChips === "function") paintChips(); } catch {}
+      }
+      renderProducts();
+      if (typeof updateOrderPrice === "function") updateOrderPrice();
+      if (document.getElementById("cart-modal")?.style.display === "flex" && typeof renderCartItems === "function") renderCartItems();
+      if (_gameOffersExpiryTimer) { clearTimeout(_gameOffersExpiryTimer); _gameOffersExpiryTimer = null; }
+      if (earliestEnd > nowSec) {
+        const delayMs = Math.min(86400000, Math.max(5000, Math.round((earliestEnd - nowSec + 5) * 1000)));
+        _gameOffersExpiryTimer = setTimeout(() => { refreshGameOffers(); }, delayMs);
+      }
+    }
+    async function refreshGameOffers() {
+      try {
+        const r = await solkniFirebase.request("https://myproj-37ea2-default-rtdb.firebaseio.com/prices/_game_offers_v1.json?t=" + Date.now(), { cache: "no-store", signal: AbortSignal.timeout(9000) });
+        if (r.ok) applyGameOffersFeed(await r.json());
+      } catch {}
+    }
     function applyPricesMap(pricesMap) {
       if (!pricesMap || typeof pricesMap !== "object") return;
+      if (pricesMap._game_offers_v1) applyGameOffersFeed(pricesMap._game_offers_v1);
       setFunPayPrices(pricesMap._funpay_net_v1);
       if (pricesMap._funpay_net_v1) {
         refreshFunPayUI();
@@ -3405,6 +3511,7 @@ if(currentGame==='owl' && !p.is_full_account)return formatFunPayPrice(p.price);
     }
     async function loadDynamicConfig() {
       refreshVerifiedPrices();
+      refreshGameOffers();
       if (!window._fpPeriodicRefresh) window._fpPeriodicRefresh = setInterval(refreshVerifiedPrices,45000);
       try {
         const resp = await solkniFirebase.request("https://myproj-37ea2-default-rtdb.firebaseio.com/prices.json?t=" + Date.now());
@@ -3445,6 +3552,7 @@ function useCatalog(game) {
   if(game==='sk')document.getElementById('full-acc-modal').innerHTML = skDialog;
   I18N.ru.hero_title = 'Герои, скины и валюта для ' + catalog.name;
   I18N.en.hero_title = 'Heroes, skins and currency for ' + catalog.name;
+  if (typeof syncGameOffersTabVisibility === "function") syncGameOffersTabVisibility();
 }
 function paintGameTitle() {
   const title = document.getElementById('hero-title');
@@ -4415,7 +4523,8 @@ window.cartGoBack=function(){
     single: ['Поштучно', 'Singles', 'profile'],
     sets: ['Наборы', 'Sets', 'gift'],
     currency: ['Валюта', 'Currency', 'gem'],
-    garden: ['Сад и ресурсы', 'Garden', 'leaf']
+    garden: ['Сад и ресурсы', 'Garden', 'leaf'],
+    game_offers: ['Наборы из игры', 'In-game packs', 'gift']
   };
   function paintChips() {
     Object.entries(CHIPS).forEach(([key, [ru, en, icon]]) => {
