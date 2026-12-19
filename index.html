@@ -359,6 +359,17 @@ input{font-size:16px}
 .order-included-box{padding:16px;border:var(--bd);border-radius:16px;background:var(--yellow-soft)}
 .order-included-title{margin-bottom:6px;font-size:14px;line-height:20px;font-weight:600;color:var(--fg)}
 .order-included-content{color:var(--fg);font-size:14px;line-height:22px}
+.order-included-box.is-visual-pack{padding:14px 12px 16px;background:var(--slot);border:var(--bd);border-radius:16px}
+.offer-pack-sections{display:flex;flex-direction:column;gap:14px}
+.offer-pack-section{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+.offer-pack-section+.offer-pack-section{padding-top:13px;border-top:1.5px dashed var(--line-2)}
+.offer-pack-section-title{font:700 11.5px/1.2 var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);text-align:center}
+.offer-pack-items{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
+.offer-pack-card{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:112px;max-width:176px;flex:0 1 138px;padding:10px 10px 9px;border:1.5px solid var(--ol);border-radius:14px;background:var(--card);box-shadow:var(--sh-sm)}
+.offer-pack-sprite-box{display:grid;place-items:center;width:64px;height:64px;margin-bottom:8px;border:1.5px solid var(--line-2);border-radius:12px;background-color:var(--slot);background-image:linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px);background-size:8px 8px}
+.offer-pack-sprite{width:52px;height:52px;object-fit:contain;image-rendering:pixelated;display:block}
+.offer-pack-name{font:700 13px/1.25 var(--font);color:var(--fg);overflow-wrap:anywhere}
+.offer-pack-sub{margin-top:3px;font:500 11.5px/1.2 var(--font);color:var(--fg-3);overflow-wrap:anywhere}
 .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:0;padding:0;list-style:none}
 .summary-grid li{position:relative;padding-left:16px;color:var(--fg-2);font-size:13px;line-height:18px}
 .summary-grid li::before{content:"";position:absolute;left:0;top:5px;width:8px;height:8px;border-radius:2px;background:var(--pos)}
@@ -620,7 +631,7 @@ input{font-size:16px}
 
 
 <script>
-window.SOLKNI_ICONS={"catalog": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"8\" height=\"8\" rx=\"1.5\"/><rect x=\"13\" y=\"3\" width=\"8\" height=\"8\" rx=\"1.5\"/><rect x=\"3\" y=\"13\" width=\"8\" height=\"8\" rx=\"1.5\"/><rect x=\"13\" y=\"13\" width=\"8\" height=\"8\" rx=\"1.5\"/></svg>", "cart": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"3,4 5,4 7,15 19,15 21,7 6,7\"/><circle cx=\"9\" cy=\"20\" r=\"1\"/><circle cx=\"18\" cy=\"20\" r=\"1\"/></svg>", "profile": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><polyline points=\"4,21 4,19 7,15 17,15 20,19 20,21\"/></svg>", "search": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6\"/><polyline points=\"15,15 21,21\"/></svg>", "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"14,5 7,12 14,19\"/><polyline points=\"7,12 22,12\"/></svg>", "gem": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"3,8 7,3 17,3 21,8 12,21 3,8\"/><polyline points=\"3,8 21,8\"/><polyline points=\"7,3 9,8 12,21 15,8 17,3\"/></svg>", "gift": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"9\" width=\"18\" height=\"12\" rx=\"1.5\"/><polyline points=\"2,9 22,9 22,5 2,5 2,9\"/><polyline points=\"12,5 12,21\"/><polyline points=\"12,5 7,2 5,3 6,5\"/><polyline points=\"12,5 17,2 19,3 18,5\"/></svg>", "leaf": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"5,20 6,11 11,5 21,3 19,14 14,19 5,20\"/><polyline points=\"4,22 15,11\"/></svg>", "weapon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"4,21 8,17 5,14 15,4 20,3 19,8 9,18 6,15\"/><polyline points=\"3,13 11,21\"/></svg>", "receipt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"5,3 19,3 19,22 16,20 12,22 8,20 5,22 5,3\"/><polyline points=\"8,8 16,8\"/><polyline points=\"8,12 16,12\"/><polyline points=\"8,16 13,16\"/></svg>", "check": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"4,12 9,17 20,6\"/></svg>", "close": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"6,6 18,18\"/><polyline points=\"18,6 6,18\"/></svg>", "plus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"12,4 12,20\"/><polyline points=\"4,12 20,12\"/></svg>", "minus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"4,12 20,12\"/></svg>", "home": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"3,11 12,3 21,11 19,11 19,21 14,21 14,15 10,15 10,21 5,21 5,11 3,11\"/></svg>", "shield": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"12,2 21,6 20,14 16,19 12,22 8,19 4,14 3,6 12,2\"/><polyline points=\"7,12 11,16 17,9\"/></svg>", "help": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"9,8 10,6 14,6 16,8 15,10 12,12 12,15\"/><circle cx=\"12\" cy=\"18\" r=\"0.4\"/></svg>", "arrow": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"9,5 16,12 9,19\"/></svg>"};
+window.SOLKNI_ICONS={"catalog": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"8\" height=\"8\" rx=\"1.5\"/><rect x=\"13\" y=\"3\" width=\"8\" height=\"8\" rx=\"1.5\"/><rect x=\"3\" y=\"13\" width=\"8\" height=\"8\" rx=\"1.5\"/><rect x=\"13\" y=\"13\" width=\"8\" height=\"8\" rx=\"1.5\"/></svg>", "cart": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"3,4 5,4 7,15 19,15 21,7 6,7\"/><circle cx=\"9\" cy=\"20\" r=\"1\"/><circle cx=\"18\" cy=\"20\" r=\"1\"/></svg>", "profile": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><polyline points=\"4,21 4,19 7,15 17,15 20,19 20,21\"/></svg>", "search": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6\"/><polyline points=\"15,15 21,21\"/></svg>", "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"14,5 7,12 14,19\"/><polyline points=\"7,12 22,12\"/></svg>", "gem": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"3,8 7,3 17,3 21,8 12,21 3,8\"/><polyline points=\"3,8 21,8\"/><polyline points=\"7,3 9,8 12,21 15,8 17,3\"/></svg>", "gift": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"9\" width=\"18\" height=\"12\" rx=\"1.5\"/><polyline points=\"2,9 22,9 22,5 2,5 2,9\"/><polyline points=\"12,5 12,21\"/><polyline points=\"12,5 7,2 5,3 6,5\"/><polyline points=\"12,5 17,2 19,3 18,5\"/></svg>", "leaf": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"5,20 6,11 11,5 21,3 19,14 14,19 5,20\"/><polyline points=\"4,22 15,11\"/></svg>", "weapon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"4,21 8,17 5,14 15,4 20,3 19,8 9,18 6,15\"/><polyline points=\"3,13 11,21\"/></svg>", "receipt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"5,3 19,3 19,22 16,20 12,22 8,20 5,22 5,3\"/><polyline points=\"8,8 16,8\"/><polyline points=\"8,12 16,12\"/><polyline points=\"8,16 13,16\"/></svg>", "check": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"4,12 9,17 20,6\"/></svg>", "close": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"6,6 18,18\"/><polyline points=\"18,6 6,18\"/></svg>", "plus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"12,4 12,20\"/><polyline points=\"4,12 20,12\"/></svg>", "minus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"4,12 20,12\"/></svg>", "home": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"3,11 12,3 21,11 19,11 19,21 14,21 14,15 10,15 10,21 5,21 5,11 3,11\"/></svg>", "shield": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"12,2 21,6 20,14 16,19 12,22 8,19 4,14 3,6 12,2\"/><polyline points=\"7,12 11,16 17,9\"/></svg>", "help": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"9,8 10,6 14,6 16,8 15,10 12,12 12,15\"/><circle cx=\"12\" cy=\"18\" r=\"0.4\"/></svg>", "game_offers": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"7\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 12h18\"/><path d=\"M5 7l2-3h10l2 3\"/><rect x=\"10\" y=\"10\" width=\"4\" height=\"4\" rx=\"0.8\"/></svg>", "arrow": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"9,5 16,12 9,19\"/></svg>"};
 window.uiIcon=function(name){return '<span class="ui-icon">'+(SOLKNI_ICONS[name]||SOLKNI_ICONS.catalog)+'</span>';};
 window.cleanUiLabel=function(text){return String(text||'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/^[＋+\s]+/,'').trim();};
 </script>
@@ -1007,7 +1018,7 @@ body{isolation:isolate;background:transparent}
       <div class="filters" id="filters">
         <label class="search-field">
           <span class="ui-icon" data-icon="search"></span>
-          <input aria-label="Поиск товара" id="catalog-search" type="search" placeholder="Найти товар" data-placeholder-ru="Найти товар" data-placeholder-en="Find an item" autocomplete="off">
+          <input aria-label="Поиск товара" id="catalog-search" type="search" placeholder="Поиск по всему магазину, скинам, наборам..." data-placeholder-ru="Поиск по всему магазину, скинам, наборам..." data-placeholder-en="Search all items, skins, in-game packs..." autocomplete="off">
         </label>
         <div class="tabs" role="tablist" aria-label="Категории товаров">
           <button class="category-chip active" id="btn-all" type="button" onclick="switchCategory('all')">Все</button>
@@ -1498,6 +1509,12 @@ Object.assign(window.ASSET_ICONS,{"bot-game/skills/skill_0_1.png":"data:image/pn
       const passInp = document.getElementById("cart-pass");
       if (passInp) passInp.placeholder = dict.pass_placeholder;
 paintGameTitle();
+      if (activeProduct && activeProduct.is_game_offer && document.getElementById('order-modal')?.style.display === 'flex') {
+        const ib = document.getElementById('dynamic-included-box');
+        if (ib) renderGameOfferIncludedVisual(ib, activeProduct);
+        const mTitle = document.getElementById('m-title');
+        if (mTitle && !currentModalCartItem) mTitle.innerText = stripEmoji(currentLang === 'en' ? (activeProduct.name_en || activeProduct.name) : activeProduct.name);
+      }
     }
 
     const CAT_META = {
@@ -1505,8 +1522,197 @@ paintGameTitle();
       sets:     { ru: "Наборы", en: "Sets", icon: "gift", tone: "violet" },
       currency: { ru: "Валюта", en: "Currency", icon: "gem", tone: "cyan" },
       garden:   { ru: "Сад и ресурсы", en: "Garden & resources", icon: "leaf", tone: "green" },
-      game_offers: { ru: "Наборы из игры", en: "In-game packs", icon: "gift", tone: "violet" }
+      game_offers: { ru: "Наборы из игры", en: "In-game packs", icon: "game_offers", tone: "violet" }
     };
+const GAME_OFFERS_ASSET_BASE = (location.hostname === "127.0.0.1" || location.hostname === "localhost" || (location.hostname && location.hostname.endsWith("github.io")))
+      ? "./"
+      : "https://fwsdfasdfwerq-cmd.github.io/sdfvgsdfgasdfafddfgssdfgshopfghfghfhjg/";
+
+    const OFFER_KIND_ORDER = ["skin", "character", "skill", "pet", "gems", "fish", "season_coin", "choose", "seed", "fragment", "weapon_skin", "weapon", "decor", "resource"];
+    const OFFER_KIND_LABELS = {
+      skin:        { ru1: "Скин",            ruN: "Скины",            en1: "Skin",            enN: "Skins" },
+      character:   { ru1: "Персонаж",        ruN: "Персонажи",        en1: "Character",       enN: "Characters" },
+      skill:       { ru1: "Навык",           ruN: "Навыки",           en1: "Skill",           enN: "Skills" },
+      pet:         { ru1: "Питомец",         ruN: "Питомцы",          en1: "Pet",             enN: "Pets" },
+      gems:        { ru1: "Самоцветы",       ruN: "Самоцветы",        en1: "Gems",            enN: "Gems" },
+      fish:        { ru1: "Рыбки",           ruN: "Рыбки",            en1: "Fish Chips",      enN: "Fish Chips" },
+      season_coin: { ru1: "Сезонные монеты", ruN: "Сезонные монеты",  en1: "Season Coins",    enN: "Season Coins" },
+      choose:      { ru1: "Карточка выбора", ruN: "Карточки выбора",  en1: "Selection Card",  enN: "Selection Cards" },
+      seed:        { ru1: "Семя",            ruN: "Семена",           en1: "Seed",            enN: "Seeds" },
+      fragment:    { ru1: "Фрагмент",        ruN: "Фрагменты",        en1: "Fragment",        enN: "Fragments" },
+      weapon_skin: { ru1: "Скин оружия",     ruN: "Скины оружия",     en1: "Weapon Skin",     enN: "Weapon Skins" },
+      weapon:      { ru1: "Оружие",          ruN: "Оружие",           en1: "Weapon",          enN: "Weapons" },
+      decor:       { ru1: "Оформление",      ruN: "Оформление",       en1: "Decor",           enN: "Decor" },
+      resource:    { ru1: "Ресурс",          ruN: "Ресурсы",          en1: "Resource",        enN: "Resources" }
+    };
+
+    function _gameOfferFallbackSprite(item) {
+      const spBase = GAME_OFFERS_ASSET_BASE + "game-offers-sprites/";
+      const k = String((item && item.kind) || "resource");
+      const id = String((item && item.id) || "");
+      if (k === "gems") return spBase + "material_gem.png";
+      if (k === "fish") return spBase + "material_fish.png";
+      if (k === "season_coin") return spBase + "material_season_coin.png";
+      if (k === "choose") return spBase + (id.includes("skin") ? "material_choose_skin_1.png" : "material_choose_hero_1.png");
+      if (k === "seed") return spBase + "material_seed_default.png";
+      if (k === "fragment") return spBase + "material_generic_weapon_fragment.png";
+      if (k === "skill") return spBase + "material_skill_default.png";
+      return spBase + "material_default.png";
+    }
+
+    function resolveGameOfferItemSprite(item) {
+      const db = (typeof gameCatalogs !== "undefined" && gameCatalogs.sk && gameCatalogs.sk.items) || window.UNLOCK_DB || {};
+      const k = String((item && item.kind) || "resource");
+      const id = String((item && item.id) || "");
+      const spBase = GAME_OFFERS_ASSET_BASE + "game-offers-sprites/";
+
+      if (k === "skin" && item.cid != null && item.sid != null && Array.isArray(db.skins)) {
+        const hit = db.skins.find(x => Number(x.cid) === Number(item.cid) && Number(x.sid) === Number(item.sid));
+        if (hit && hit.sprite) return resolveIcon(hit.sprite);
+      } else if (k === "character" && item.cid != null && Array.isArray(db.characters)) {
+        const hit = db.characters.find(x => Number(x.cid) === Number(item.cid));
+        if (hit && hit.sprite) return resolveIcon(hit.sprite);
+      } else if (k === "skill" && item.cid != null && item.skill_idx != null && Array.isArray(db.skills)) {
+        const hit = db.skills.find(x => Number(x.cid) === Number(item.cid) && Number(x.skill_idx) === Number(item.skill_idx));
+        if (hit && hit.sprite) return resolveIcon(hit.sprite);
+      } else if (k === "pet" && item.pid != null && Array.isArray(db.pets)) {
+        const hit = db.pets.find(x => Number(x.pid) === Number(item.pid));
+        if (hit && hit.sprite) return resolveIcon(hit.sprite);
+      } else if (k === "weapon_skin" && id && Array.isArray(db.weapon_skins)) {
+        const hit = db.weapon_skins.find(x => x.code === id || x.skin === id);
+        if (hit && hit.sprite) return resolveIcon(hit.sprite);
+      } else if (k === "weapon" && id && Array.isArray(db.weapons)) {
+        const wm = id.match(/weapon_\d+/);
+        if (wm) {
+          const hit = db.weapons.find(x => x.code === wm[0]);
+          if (hit && hit.sprite) return resolveIcon(hit.sprite);
+        }
+      }
+      if (id) return spBase + encodeURIComponent(id) + ".png";
+      return _gameOfferFallbackSprite(item);
+    }
+
+    function _parseGameOfferTextFallback(incRu, incEn) {
+      const ruLines = String(incRu || "").split("\n").map(s => s.replace(/^[-•·]\s*/, "").trim()).filter(Boolean);
+      const enLines = String(incEn || "").split("\n").map(s => s.replace(/^[-•·]\s*/, "").trim()).filter(Boolean);
+      const out = [];
+      for (let i = 0; i < ruLines.length; i++) {
+        const r = ruLines[i];
+        const e = enLines[i] || r;
+        let kind = "resource", id = "", title_ru = r, title_en = e, sub_ru = "", sub_en = "";
+        let m;
+        if ((m = r.match(/^Скин\s+[«"](.+?)[»"]\s*(?:\((.+?)\))?$/))) {
+          kind = "skin"; title_ru = m[1]; sub_ru = m[2] || "";
+          const me = e.match(/^Skin\s+[«"](.+?)[»"]\s*(?:\((.+?)\))?$/);
+          if (me) { title_en = me[1]; sub_en = me[2] || ""; }
+        } else if ((m = r.match(/^Персонаж\s*:\s*(.+)$/))) {
+          kind = "character"; title_ru = m[1]; title_en = e.replace(/^Character\s*:\s*/i, "");
+        } else if ((m = r.match(/^Навык\s+[«"](.+?)[»"]\s*(?:\((.+?)\))?$/))) {
+          kind = "skill"; title_ru = m[1]; sub_ru = m[2] || "";
+          const me = e.match(/^Skill\s+[«"](.+?)[»"]\s*(?:\((.+?)\))?$/);
+          if (me) { title_en = me[1]; sub_en = me[2] || ""; }
+        } else if ((m = r.match(/^Питомец\s+[«"](.+?)[»"]$/))) {
+          kind = "pet"; title_ru = m[1]; title_en = e.replace(/^Pet\s+[«"]?|[»"]$/gi, "");
+        } else if ((m = r.match(/^Самоцветы\s*[×x]?\s*(\d+)/i))) {
+          kind = "gems"; id = "material_gem"; title_ru = "Самоцветы " + m[1]; title_en = "Gems " + m[1];
+        } else if ((m = r.match(/^Рыбки\s*[×x]?\s*(\d+)/i))) {
+          kind = "fish"; id = "material_fish"; title_ru = "Рыбки " + m[1]; title_en = "Fish Chips " + m[1];
+        } else if (/^Карточка выбора/i.test(r)) {
+          kind = "choose"; id = /облик|скин/i.test(r) ? "material_choose_skin_1" : "material_choose_hero_1";
+          title_ru = r.replace(/^Карточка выбора\s*/i, "Выбор "); title_en = e;
+        } else if ((m = r.match(/^Семя\s+[«"](.+?)[»"](.*)$/))) {
+          kind = "seed"; title_ru = (m[1] + (m[2] || "")).trim();
+          const me = e.match(/^Seed\s+[«"](.+?)[»"](.*)$/);
+          title_en = me ? (me[1] + (me[2] || "")).trim() : e;
+        } else if (/фрагмент/i.test(r)) {
+          kind = "fragment"; id = "material_generic_weapon_fragment";
+        }
+        out.push({ id, kind, qty: 1, title_ru, title_en, sub_ru, sub_en });
+      }
+      return out;
+    }
+
+    function renderGameOfferIncludedVisual(incBlock, product) {
+      if (!incBlock || !product) return false;
+      const en = currentLang === "en";
+      const rawItems = (Array.isArray(product.items_structured) && product.items_structured.length)
+        ? product.items_structured
+        : _parseGameOfferTextFallback(product.included_ru, product.included_en);
+      if (!rawItems.length) return false;
+
+      const grouped = new Map();
+      for (const it of rawItems) {
+        const k = OFFER_KIND_LABELS[it.kind] ? it.kind : "resource";
+        if (!grouped.has(k)) grouped.set(k, []);
+        grouped.get(k).push(it);
+      }
+
+      const sectionsWrap = document.createElement("div");
+      sectionsWrap.className = "offer-pack-sections";
+
+      for (const kind of OFFER_KIND_ORDER) {
+        const list = grouped.get(kind);
+        if (!list || !list.length) continue;
+        const meta = OFFER_KIND_LABELS[kind] || OFFER_KIND_LABELS.resource;
+        const sec = document.createElement("div");
+        sec.className = "offer-pack-section";
+
+        const head = document.createElement("div");
+        head.className = "offer-pack-section-title";
+        head.textContent = en ? (list.length > 1 ? meta.enN : meta.en1) : (list.length > 1 ? meta.ruN : meta.ru1);
+        sec.appendChild(head);
+
+        const row = document.createElement("div");
+        row.className = "offer-pack-items";
+
+        for (const it of list) {
+          const card = document.createElement("div");
+          card.className = "offer-pack-card";
+
+          const spBox = document.createElement("div");
+          spBox.className = "offer-pack-sprite-box";
+
+          const img = document.createElement("img");
+          img.className = "offer-pack-sprite";
+          img.alt = "";
+          img.loading = "lazy";
+          img.decoding = "async";
+          const primarySrc = resolveGameOfferItemSprite(it);
+          const fallbackSrc = _gameOfferFallbackSprite(it);
+          img.src = primarySrc;
+          img.onerror = function () {
+            this.onerror = null;
+            if (fallbackSrc && this.src !== fallbackSrc) this.src = fallbackSrc;
+          };
+          spBox.appendChild(img);
+          card.appendChild(spBox);
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "offer-pack-name";
+          titleEl.textContent = stripEmoji(en ? (it.title_en || it.title_ru || it.id) : (it.title_ru || it.title_en || it.id));
+          card.appendChild(titleEl);
+
+          const subTxt = stripEmoji(en ? (it.sub_en || it.sub_ru || "") : (it.sub_ru || it.sub_en || ""));
+          if (subTxt) {
+            const subEl = document.createElement("div");
+            subEl.className = "offer-pack-sub";
+            subEl.textContent = subTxt;
+            card.appendChild(subEl);
+          }
+
+          row.appendChild(card);
+        }
+
+        sec.appendChild(row);
+        sectionsWrap.appendChild(sec);
+      }
+
+      incBlock.classList.add("is-visual-pack");
+      incBlock.style.display = "block";
+      incBlock.replaceChildren(sectionsWrap);
+      return true;
+    }
+
     let catalogSearchTerm = "";
     const ICON_FALLBACK_ATTR = `onerror="this.onerror=null;if(window.ASSET_ICONS && window.ASSET_ICONS['icons/knight.png']) this.src=window.ASSET_ICONS['icons/knight.png'];"`;
 
@@ -1518,7 +1724,11 @@ paintGameTitle();
 
     function productIconHtml(src, extraClass) {
       const isVector = /^data:image\/svg/.test(src || "") || /\.svg$/i.test(src || "");
-      return `<img src="${src}" class="product-custom-icon${isVector ? " is-vector" : ""}${extraClass ? " " + extraClass : ""}" alt="" loading="lazy" decoding="async" ${ICON_FALLBACK_ATTR}>`;
+      const isOfferCard = /game-offers-cards\//.test(String(src || ""));
+      const fbAttr = isOfferCard
+        ? `onerror="this.onerror=null;this.src='${GAME_OFFERS_ASSET_BASE}game-offers-cards/game_offer_default.webp';"`
+        : ICON_FALLBACK_ATTR;
+      return `<img src="${src}" class="product-custom-icon${isVector ? " is-vector" : ""}${extraClass ? " " + extraClass : ""}" alt="" loading="lazy" decoding="async" ${fbAttr}>`;
     }
 
     function getBundleLockReason(p) {
@@ -1535,8 +1745,8 @@ if(currentGame==='owl')return owlOverlaps(p).length?(en?'Included in selected bu
 
     function productCardHtml(p, showHot) {
       const en = currentLang === "en";
-      const title = stripEmoji(en ? (p.name_en || p.name) : p.name);
-      const desc = stripEmoji((en ? (p.desc_en || p.desc) : p.desc) || "");
+      const title = _escOfferText(stripEmoji(en ? (p.name_en || p.name) : p.name));
+      const desc = _escOfferText(stripEmoji((en ? (p.desc_en || p.desc) : p.desc) || ""));
       const lockReason = getBundleLockReason(p);
       const orderLabel = I18N[currentLang].btn_order_card;
       const iconSrc = typeof resolveIcon === "function" ? resolveIcon(p.icon) : p.icon;
@@ -1567,9 +1777,14 @@ if(currentGame==='owl')return owlOverlaps(p).length?(en?'Included in selected bu
     const SEARCH_SYNONYMS = [
       [/гем|алмаз|кристал|gem/i, "самоцвет"],
       [/рыб|fish/i, "рыб"],
-      [/скил|абилк|способн/i, "навык"],
+      [/скил|абилк|способн|skill/i, "навык"],
       [/перс|геро|hero|char/i, "персонаж"],
       [/пет|pet|питом/i, "питом"],
+      [/облик|скин|skin/i, "скин"],
+      [/акци|набор|пак|pack|bundle|offer/i, "набор"],
+      [/семя|семен|растен|seed/i, "сем"],
+      [/фрагмент|эволюц|fragment/i, "фрагмент"],
+      [/карточк|выбор|choose|select/i, "выбор"],
       [/монет|coin/i, "монет"],
       [/пушк|ствол|weapon|оруж/i, "оруж"],
       [/рамк|золот|gold/i, "золот"]
@@ -1581,9 +1796,14 @@ if(currentGame==='owl')return owlOverlaps(p).length?(en?'Included in selected bu
 
     function productMatches(p, term) {
       if (!term) return true;
-      const hay = [p.name, p.name_en, p.desc, p.desc_en, p.included_ru, p.included_en, p.sku].join(" ").toLowerCase();
-      if(normalized(term).split(/\s+/).every(token=>normalized(hay).includes(token)))return true;
-      return SEARCH_SYNONYMS.some(([re, word]) => re.test(term) && hay.includes(word));
+      const extra = Array.isArray(p.items_structured)
+        ? p.items_structured.map(it => [it.title_ru, it.title_en, it.sub_ru, it.sub_en, it.id].filter(Boolean).join(" ")).join(" ")
+        : "";
+      const hay = [p.name, p.name_en, p.desc, p.desc_en, p.included_ru, p.included_en, p.sku, p.search_text, extra].join(" ").toLowerCase();
+      const hayNorm = normalized(hay);
+      const tokens = normalized(term).split(/\s+/).filter(Boolean);
+      if (tokens.length && tokens.every(tok => hayNorm.includes(tok) || SEARCH_SYNONYMS.some(([re, word]) => re.test(tok) && hayNorm.includes(word)))) return true;
+      return SEARCH_SYNONYMS.some(([re, word]) => re.test(term) && hayNorm.includes(word));
     }
 
     function searchGameItems(term) {
@@ -1637,7 +1857,7 @@ if(currentGame==='owl')return owlOverlaps(p).length?(en?'Included in selected bu
       const en = currentLang === "en";
       const term = catalogSearchTerm.trim().toLowerCase();
       const _nowSec = Date.now() / 1000;
-      const pool = PRODUCTS.filter(p => !p.hidden && !(p.is_game_offer && p.end_time > 0 && _nowSec >= p.end_time) && (currentCategory === "all" ? (!p.is_game_offer || Boolean(term)) : p.cat === currentCategory) && productMatches(p, term));
+      const pool = PRODUCTS.filter(p => !p.hidden && !(p.is_game_offer && p.end_time > 0 && _nowSec >= p.end_time) && (Boolean(term) ? true : (currentCategory === "all" ? !p.is_game_offer : p.cat === currentCategory)) && productMatches(p, term));
       const gameHits = term ? searchGameItems(term) : [];
 
       const count = document.getElementById("catalog-count");
@@ -1654,7 +1874,7 @@ if(currentGame==='owl')return owlOverlaps(p).length?(en?'Included in selected bu
       }
 
       const order = Object.keys(CAT_META);
-      const cats = currentCategory === "all"
+      const cats = (currentCategory === "all" || Boolean(term))
         ? order.concat([...new Set(pool.map(p => p.cat))].filter(c => !order.includes(c)))
         : [currentCategory];
       const overview = currentCategory === "all" && !term;
@@ -1823,8 +2043,11 @@ if(currentGame==='owl'){
         defaultSummary.parentNode.insertBefore(incBlock, defaultSummary);
       }
 
-      if (includedText) {
+      if (activeProduct.is_game_offer && incBlock && renderGameOfferIncludedVisual(incBlock, activeProduct)) {
+        if (defaultSummary) defaultSummary.style.display = "none";
+      } else if (includedText) {
         if (incBlock) {
+          incBlock.classList.remove("is-visual-pack");
           incBlock.style.display = "block";
           const incTitle = currentLang === 'en' ? "What's included" : "Что входит в заказ";
           const incLines = String(includedText).split("\n").map(l => l.trim()).filter(Boolean);
@@ -1832,7 +2055,7 @@ if(currentGame==='owl'){
         }
         if (defaultSummary) defaultSummary.style.display = "none";
       } else {
-        if (incBlock) incBlock.style.display = "none";
+        if (incBlock) { incBlock.classList.remove("is-visual-pack"); incBlock.style.display = "none"; }
         if (defaultSummary) defaultSummary.style.display = "block";
       }
 
@@ -3036,7 +3259,7 @@ if(currentGame==='owl')cart=cart.filter(row=>{
         const row = document.createElement("div");
         row.className = "cart-item-card";
         row.innerHTML = `
-          <div class="ci-thumb ${item.details?'':'cover'}" onclick="openCartItemDetails('${item.cart_id}')"><img src="${resolvedSprite}" alt="" ${ICON_FALLBACK_ATTR}></div>
+          <div class="ci-thumb ${item.details?'':'cover'}" onclick="openCartItemDetails('${item.cart_id}')"><img src="${resolvedSprite}" alt="" ${/game-offers-cards\//.test(String(resolvedSprite||'')) ? `onerror="this.onerror=null;this.src='${GAME_OFFERS_ASSET_BASE}game-offers-cards/game_offer_default.webp';"` : ICON_FALLBACK_ATTR}></div>
           <div class="ci-body" onclick="openCartItemDetails('${item.cart_id}')" title="${en ? 'Open item' : 'Открыть карточку товара'}">
             <div class="ci-title">${stripEmoji(item.name)}</div>
             ${qtyControls ? `<div class="ci-meta">${qtyControls}</div>` : ''}
@@ -3416,9 +3639,6 @@ if(currentGame==='owl' && !p.is_full_account)return formatFunPayPrice(p.price);
       const nowSec = Date.now() / 1000;
       const enabled = feed.enabled !== false;
       const rawList = (enabled && Array.isArray(feed.offers)) ? feed.offers : [];
-      const fallbackIcon = (typeof gameCatalogs !== "undefined" && gameCatalogs.sk)
-        ? ((gameCatalogs.sk.products.find(p => p.id === "fp_all_in_one") || gameCatalogs.sk.products.find(p => p.cat === "sets") || {}).icon || "")
-        : ((PRODUCTS.find(p => p.id === "fp_all_in_one") || PRODUCTS.find(p => p.cat === "sets") || {}).icon || "");
       const built = [];
       let earliestEnd = 0;
       for (const o of rawList) {
@@ -3426,18 +3646,21 @@ if(currentGame==='owl' && !p.is_full_account)return formatFunPayPrice(p.price);
         const et = Number(o.end_time || 0);
         if (et > 0 && nowSec >= et) continue;
         if (et > 0 && (!earliestEnd || et < earliestEnd)) earliestEnd = et;
+        const oid = String(o.id);
         built.push({
-          id: String(o.id),
-          service_id: String(o.service_id || o.id),
+          id: oid,
+          service_id: String(o.service_id || oid),
           sku: String(o.sku || ""),
           cat: "game_offers",
           is_game_offer: true,
-          name: _escOfferText(o.name || o.id),
-          name_en: _escOfferText(o.name_en || o.name || o.id),
+          name: String(o.name || oid),
+          name_en: String(o.name_en || o.name || oid),
           desc: String(o.desc || ""),
           desc_en: String(o.desc_en || o.desc || ""),
-          included_ru: _escOfferText(o.included_ru || ""),
-          included_en: _escOfferText(o.included_en || o.included_ru || ""),
+          included_ru: String(o.included_ru || ""),
+          included_en: String(o.included_en || o.included_ru || ""),
+          items_structured: Array.isArray(o.items_structured) ? o.items_structured : [],
+          search_text: String(o.search_text || ""),
           price: Number(o.price),
           price_usd: o.price_usd ? Number(o.price_usd) : null,
           max_qty: 1,
@@ -3446,7 +3669,7 @@ if(currentGame==='owl' && !p.is_full_account)return formatFunPayPrice(p.price);
           hidden: false,
           sort_order: Number(o.sort_order || 100),
           end_time: et,
-          icon: fallbackIcon
+          icon: GAME_OFFERS_ASSET_BASE + "game-offers-cards/" + encodeURIComponent(oid) + ".webp"
         });
       }
       built.sort((a, b) => (a.sort_order - b.sort_order) || a.id.localeCompare(b.id));
@@ -4524,7 +4747,7 @@ window.cartGoBack=function(){
     sets: ['Наборы', 'Sets', 'gift'],
     currency: ['Валюта', 'Currency', 'gem'],
     garden: ['Сад и ресурсы', 'Garden', 'leaf'],
-    game_offers: ['Наборы из игры', 'In-game packs', 'gift']
+    game_offers: ['Наборы из игры', 'In-game packs', 'game_offers']
   };
   function paintChips() {
     Object.entries(CHIPS).forEach(([key, [ru, en, icon]]) => {
