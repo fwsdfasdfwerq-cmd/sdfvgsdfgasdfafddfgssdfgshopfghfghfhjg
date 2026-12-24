@@ -5498,26 +5498,36 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
 })();
 </script>
 
-<!-- === FUNPAY FREE ADMIN SHOP OVERLAY (NATIVE THEME) === -->
+<!-- === FUNPAY FREE ADMIN SHOP (NATIVE CATALOG SECTION + SINGLE EXECUTE BUTTON) === -->
 <style>
 #cart-threshold-container{display:none!important}
-#fp-free-bar{position:fixed;bottom:78px;right:14px;z-index:9990;display:flex;gap:8px;align-items:center}
-.fp-pill-btn{background:var(--card,#fff);color:var(--fg,#111);border:var(--bd,2px solid #111);box-shadow:var(--sh,3px 3px 0 #111);border-radius:14px;padding:10px 14px;font:600 13px/1.1 var(--font);cursor:pointer;display:flex;align-items:center;gap:6px;transition:transform .12s var(--ease)}
-.fp-pill-btn:active{transform:translate(2px,2px);box-shadow:var(--sh-sm,1px 1px 0 #111)}
-.fp-pill-btn.primary{background:var(--yellow,#ffd84d);color:#111}
+.shop-pay-buttons > button:not(#fp-cart-exec-btn), #web-cart-stars{display:none!important}
+#fp-cart-exec-btn{grid-column:1 / -1;width:100%!important;min-height:48px!important}
 .fp-badge-free{display:inline-block;background:var(--yellow,#ffd84d);color:#111;border:1.5px solid var(--ol,#111);font:700 10px/1 var(--display);padding:3px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}
+#fp-cat-btn{background:var(--card,#fff);color:var(--fg,#111);border:var(--bd,2px solid #111);box-shadow:var(--sh-sm,2px 2px 0 #111);border-radius:12px;padding:8px 14px;font:700 13px/1 var(--font);cursor:pointer;white-space:nowrap}
+#fp-cat-btn.active{background:var(--yellow,#ffd84d);color:#111}
+#fp-custom-section{margin:18px auto 32px;max-width:1180px;padding:0 16px}
+.fp-sec-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.fp-sec-head h2{margin:0;font:700 20px/1.2 var(--display)}
+.fp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fp-tab{background:var(--card,#fff);color:var(--fg,#111);border:var(--bd,2px solid #111);border-radius:10px;padding:7px 13px;font:600 12px/1 var(--font);cursor:pointer}
+.fp-tab.active{background:var(--yellow,#ffd84d);color:#111;box-shadow:var(--sh-sm,2px 2px 0 #111)}
+.fp-search-inp{width:100%;box-sizing:border-box;background:var(--card,#fff);color:var(--fg,#111);border:var(--bd,2px solid #111);border-radius:12px;padding:10px 14px;font:500 14px/1.2 var(--font);margin-bottom:14px}
+.fp-res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.fp-res-card{background:var(--card,#fff);border:var(--bd,2px solid #111);box-shadow:var(--sh,3px 3px 0 #111);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:6px}
+.fp-res-card .title{font:700 14px/1.25 var(--font);color:var(--fg,#111);word-break:break-word}
+.fp-res-card .desc{font:400 12px/1.3 var(--font);color:var(--fg-3,#666);min-height:28px;word-break:break-all}
+.fp-res-card .ctrl{display:flex;gap:6px;margin-top:auto}
+.fp-res-card input{flex:1;min-width:0;background:var(--bg,#f6f6f4);color:var(--fg,#111);border:var(--bd,2px solid #111);border-radius:10px;padding:7px 9px;font:600 13px/1 var(--font)}
+.fp-res-card button{background:var(--yellow,#ffd84d);color:#111;border:var(--bd,2px solid #111);border-radius:10px;padding:7px 11px;font:700 12px/1 var(--font);cursor:pointer;white-space:nowrap}
 .fp-modal-bg{position:fixed;inset:0;background:rgba(10,12,18,.68);backdrop-filter:blur(4px);z-index:10050;display:none;align-items:center;justify-content:center;padding:14px}
 .fp-modal-bg.open{display:flex}
-.fp-modal{background:var(--card,#fff);color:var(--fg,#111);border:var(--bd,2px solid #111);box-shadow:var(--sh-lg,4px 4px 0 #111);border-radius:18px;width:100%;max-width:540px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;font-family:var(--font)}
-.fp-modal.wide{max-width:860px}
+.fp-modal{background:var(--card,#fff);color:var(--fg,#111);border:var(--bd,2px solid #111);box-shadow:var(--sh-lg,4px 4px 0 #111);border-radius:18px;width:100%;max-width:520px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;font-family:var(--font)}
 .fp-modal-head{padding:16px 18px 12px;border-bottom:var(--bd,2px solid #111);display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg,#f6f6f4)}
 .fp-modal-head h2{margin:0;font:700 17px/1.2 var(--display)}
 .fp-close-x{background:var(--card,#fff);color:var(--fg,#111);border:var(--bd,2px solid #111);border-radius:10px;width:34px;height:34px;font:700 16px/1 var(--font);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .fp-modal-body{padding:14px 18px;overflow:auto;flex:1}
 .fp-modal-foot{padding:12px 18px;border-top:var(--bd,2px solid #111);background:var(--bg,#f6f6f4);display:flex;gap:10px;justify-content:flex-end;align-items:center}
-.fp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.fp-tab{background:var(--bg,#f6f6f4);color:var(--fg,#111);border:var(--bd,2px solid #111);border-radius:10px;padding:6px 12px;font:600 12px/1 var(--font);cursor:pointer}
-.fp-tab.active{background:var(--yellow,#ffd84d);color:#111;box-shadow:var(--sh-sm,2px 2px 0 #111)}
 .fp-field{margin-bottom:12px}
 .fp-field label{display:block;font:600 12px/1.2 var(--font);color:var(--fg-2,#444);margin-bottom:5px}
 .fp-field input,.fp-field select{width:100%;box-sizing:border-box;background:var(--bg,#f6f6f4);color:var(--fg,#111);border:var(--bd,2px solid #111);border-radius:12px;padding:10px 12px;font:500 14px/1.2 var(--font)}
@@ -5526,13 +5536,6 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
 .fp-btn.cancel{background:var(--card,#fff);color:var(--fg,#111)}
 .fp-btn.go{background:var(--yellow,#ffd84d);color:#111}
 .fp-btn.go:disabled{opacity:.6;cursor:wait}
-.fp-res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:10px;margin-top:8px}
-.fp-res-card{background:var(--card,#fff);border:var(--bd,2px solid #111);box-shadow:var(--sh-sm,2px 2px 0 #111);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:5px}
-.fp-res-card .title{font:700 13px/1.25 var(--font);color:var(--fg,#111);word-break:break-word}
-.fp-res-card .desc{font:400 11px/1.3 var(--font);color:var(--fg-3,#666);min-height:24px;word-break:break-all}
-.fp-res-card .ctrl{display:flex;gap:6px;margin-top:auto}
-.fp-res-card input{flex:1;min-width:0;background:var(--bg,#f6f6f4);color:var(--fg,#111);border:var(--bd,2px solid #111);border-radius:9px;padding:6px 8px;font:600 13px/1 var(--font)}
-.fp-res-card button{background:var(--yellow,#ffd84d);color:#111;border:var(--bd,2px solid #111);border-radius:9px;padding:6px 10px;font:700 12px/1 var(--font);cursor:pointer;white-space:nowrap}
 .fp-status{margin-top:10px;padding:10px 12px;border-radius:12px;border:var(--bd,2px solid #111);font:500 13px/1.35 var(--font);white-space:pre-wrap;display:none}
 .fp-status.ok{display:block;background:#dcfce7;color:#14532d}
 .fp-status.err{display:block;background:#fee2e2;color:#7f1d1d}
@@ -5543,46 +5546,11 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
 .fp-cart-row button{background:none;border:none;color:#dc2626;cursor:pointer;font:700 14px/1 var(--font)}
 </style>
 
-<div id="fp-free-bar">
-  <button class="fp-pill-btn" id="fp-open-res">📦 Свои ресурсы</button>
-  <button class="fp-pill-btn primary" id="fp-open-exec">⚡ Выполнить (<span id="fp-custom-cnt">0</span>)</button>
-</div>
-
-<!-- Custom Resources Modal -->
-<div class="fp-modal-bg" id="fp-res-modal">
-  <div class="fp-modal wide">
-    <div class="fp-modal-head">
-      <h2>📦 Свои ресурсы (любое количество)</h2>
-      <button class="fp-close-x" id="fp-res-x" title="Закрыть">✕</button>
-    </div>
-    <div class="fp-modal-body">
-      <div class="fp-tabs" id="fp-res-tabs">
-        <button class="fp-tab active" data-cat="all">Все</button>
-        <button class="fp-tab" data-cat="currency">Валюта</button>
-        <button class="fp-tab" data-cat="material">Материалы</button>
-        <button class="fp-tab" data-cat="seed">Семена</button>
-        <button class="fp-tab" data-cat="ticket">Купоны</button>
-      </div>
-      <div class="fp-field">
-        <input type="text" id="fp-res-search" placeholder="Поиск по названию или ID (например: железо, magic, seed, fish)...">
-      </div>
-      <div class="fp-res-grid" id="fp-res-grid"></div>
-      <div style="text-align:center;margin-top:12px">
-        <button class="fp-btn cancel" id="fp-res-more" style="display:none">Показать ещё</button>
-      </div>
-    </div>
-    <div class="fp-modal-foot">
-      <button class="fp-btn cancel" id="fp-res-close">Закрыть</button>
-      <button class="fp-btn go" id="fp-res-to-exec">К выполнению →</button>
-    </div>
-  </div>
-</div>
-
 <!-- Checkout / Execute Modal -->
 <div class="fp-modal-bg" id="fp-exec-modal">
   <div class="fp-modal">
     <div class="fp-modal-head">
-      <h2>⚡ Выполнить бесплатно</h2>
+      <h2>⚡ Выполнить заказ</h2>
       <button class="fp-close-x" id="fp-exec-x" title="Закрыть">✕</button>
     </div>
     <div class="fp-modal-body">
@@ -5620,7 +5588,7 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
     </div>
     <div class="fp-modal-foot">
       <button class="fp-btn cancel" id="fp-exec-close">Отмена</button>
-      <button class="fp-btn go" id="fp-exec-run">Выполнить заказ</button>
+      <button class="fp-btn go" id="fp-exec-run">Выполнить</button>
     </div>
   </div>
 </div>
@@ -5655,46 +5623,120 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
     return out;
   }
 
-  function updateCounter() {
-    $('fp-custom-cnt').textContent = String(collectAllCartItems().length);
+  function updateCartBadge() {
+    const n = collectAllCartItems().length;
+    const badge = document.getElementById('cart-badge-count');
+    if (badge) { badge.textContent = String(n); badge.hidden = n === 0; }
   }
 
-  function renderResources() {
-    const q = $('fp-res-search').value.trim().toLowerCase();
-    const filtered = CUSTOM_RESOURCES.filter(r => {
-      if (activeCat !== 'all' && r.cat !== activeCat) return false;
-      if (!q) return true;
-      return r.name.toLowerCase().includes(q) || (r.material_id || '').toLowerCase().includes(q) || (r.desc || '').toLowerCase().includes(q);
+  // 1. Mount native "📦 Свои ресурсы" category button in #filters & inline catalog section
+  function mountCustomCatalogSection() {
+    const filters = document.getElementById('filters');
+    if (!filters || document.getElementById('fp-cat-btn')) return;
+    const catBtn = document.createElement('button');
+    catBtn.type = 'button';
+    catBtn.id = 'fp-cat-btn';
+    catBtn.textContent = '📦 Свои ресурсы';
+    filters.appendChild(catBtn);
+
+    const sec = document.createElement('section');
+    sec.id = 'fp-custom-section';
+    sec.hidden = true;
+    sec.innerHTML = `
+      <div class="fp-sec-head">
+        <h2>📦 Свои ресурсы (любое количество)</h2>
+        <button type="button" class="fp-btn cancel" id="fp-back-catalog">← Весь каталог</button>
+      </div>
+      <div class="fp-tabs" id="fp-res-tabs">
+        <button class="fp-tab active" data-cat="all">Все</button>
+        <button class="fp-tab" data-cat="currency">Валюта</button>
+        <button class="fp-tab" data-cat="material">Материалы</button>
+        <button class="fp-tab" data-cat="seed">Семена</button>
+        <button class="fp-tab" data-cat="ticket">Купоны</button>
+      </div>
+      <input type="search" class="fp-search-inp" id="fp-res-search" placeholder="Поиск по названию или ID (например: железо, magic, seed, fish)...">
+      <div class="fp-res-grid" id="fp-res-grid"></div>
+      <div style="text-align:center;margin-top:14px">
+        <button type="button" class="fp-btn cancel" id="fp-res-more" style="display:none">Показать ещё</button>
+      </div>
+    `;
+    filters.insertAdjacentElement('afterend', sec);
+
+    function renderResources() {
+      const q = $('fp-res-search').value.trim().toLowerCase();
+      const filtered = CUSTOM_RESOURCES.filter(r => {
+        if (activeCat !== 'all' && r.cat !== activeCat) return false;
+        if (!q) return true;
+        return r.name.toLowerCase().includes(q) || (r.material_id || '').toLowerCase().includes(q) || (r.desc || '').toLowerCase().includes(q);
+      });
+      const grid = $('fp-res-grid');
+      grid.innerHTML = '';
+      filtered.slice(0, renderLimit).forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'fp-res-card';
+        card.innerHTML = `
+          <div class="title">${r.name}</div>
+          <div class="desc">${r.desc}</div>
+          <div class="ctrl">
+            <input type="number" min="1" value="${r.def}">
+            <button type="button">+ В корзину</button>
+          </div>`;
+        const inp = card.querySelector('input');
+        const btn = card.querySelector('button');
+        btn.onclick = () => {
+          const qty = Math.max(1, parseInt(inp.value, 10) || r.def);
+          customCart.push({id: r.id, material_id: r.material_id, name: `${r.name} ×${qty.toLocaleString('ru-RU')}`, qty});
+          updateCartBadge();
+          btn.textContent = '✓ В корзине';
+          setTimeout(() => btn.textContent = '+ В корзину', 800);
+        };
+        grid.appendChild(card);
+      });
+      const moreBtn = $('fp-res-more');
+      if (filtered.length > renderLimit) {
+        moreBtn.style.display = 'inline-block';
+        moreBtn.textContent = `Показать ещё (${filtered.length - renderLimit})`;
+      } else {
+        moreBtn.style.display = 'none';
+      }
+    }
+
+    const setCustomOpen = (open) => {
+      sec.hidden = !open;
+      catBtn.classList.toggle('active', open);
+      if (open) { renderLimit = 60; renderResources(); sec.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    };
+
+    catBtn.onclick = () => setCustomOpen(sec.hidden);
+    $('fp-back-catalog').onclick = () => setCustomOpen(false);
+    $('fp-res-search').oninput = () => { renderLimit = 60; renderResources(); };
+    $('fp-res-more').onclick = () => { renderLimit += 80; renderResources(); };
+    $('fp-res-tabs').addEventListener('click', e => {
+      const b = e.target.closest('.fp-tab');
+      if (!b) return;
+      $('fp-res-tabs').querySelectorAll('.fp-tab').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      activeCat = b.dataset.cat;
+      renderLimit = 60;
+      renderResources();
     });
-    const grid = $('fp-res-grid');
-    grid.innerHTML = '';
-    filtered.slice(0, renderLimit).forEach(r => {
-      const card = document.createElement('div');
-      card.className = 'fp-res-card';
-      card.innerHTML = `
-        <div class="title">${r.name}</div>
-        <div class="desc">${r.desc}</div>
-        <div class="ctrl">
-          <input type="number" min="1" value="${r.def}">
-          <button type="button">+ В корзину</button>
-        </div>`;
-      const inp = card.querySelector('input');
-      const btn = card.querySelector('button');
-      btn.onclick = () => {
-        const qty = Math.max(1, parseInt(inp.value, 10) || r.def);
-        customCart.push({id: r.id, material_id: r.material_id, name: `${r.name} ×${qty.toLocaleString('ru-RU')}`, qty});
-        updateCounter();
-        btn.textContent = '✓ Добавлено';
-        setTimeout(() => btn.textContent = '+ В корзину', 800);
-      };
-      grid.appendChild(card);
-    });
-    const moreBtn = $('fp-res-more');
-    if (filtered.length > renderLimit) {
-      moreBtn.style.display = 'inline-block';
-      moreBtn.textContent = `Показать ещё (${filtered.length - renderLimit})`;
-    } else {
-      moreBtn.style.display = 'none';
+  }
+
+  // 2. Replace cart pay buttons with single "Выполнить" button
+  function mountCartExecButton() {
+    const payBox = document.querySelector('.shop-pay-buttons');
+    if (payBox && !document.getElementById('fp-cart-exec-btn')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'fp-cart-exec-btn';
+      btn.className = 'btn btn-primary btn-submit';
+      btn.textContent = 'Выполнить';
+      btn.onclick = (e) => { e.preventDefault(); e.stopImmediatePropagation(); openExecModal(); };
+      payBox.appendChild(btn);
+    }
+    const lbl = document.querySelector('.cart-checkout-label');
+    if (lbl && !lbl.querySelector('.fp-badge-free')) {
+      lbl.insertAdjacentHTML('beforeend', '<span class="fp-badge-free">БЕСПЛАТНО</span>');
     }
   }
 
@@ -5702,7 +5744,7 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
     const list = $('fp-cart-preview');
     const items = collectAllCartItems();
     if (!items.length) {
-      list.innerHTML = '<div style="color:var(--fg-3,#666)">Корзина пуста — добавьте товары из каталога или вкладки «Свои ресурсы».</div>';
+      list.innerHTML = '<div style="color:var(--fg-3,#666)">Корзина пуста — добавьте товары из каталога или раздела «Свои ресурсы».</div>';
       return;
     }
     list.innerHTML = '';
@@ -5711,34 +5753,16 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
       row.className = 'fp-cart-row';
       row.innerHTML = `<span>${it.name || it.id}</span>` + (it._customIdx !== undefined ? `<button data-i="${it._customIdx}">✕</button>` : '<span style="font-weight:700">0 ₽</span>');
       const rm = row.querySelector('button');
-      if (rm) rm.onclick = () => { customCart.splice(it._customIdx, 1); updateCounter(); renderCartPreview(); };
+      if (rm) rm.onclick = () => { customCart.splice(it._customIdx, 1); updateCartBadge(); renderCartPreview(); };
       list.appendChild(row);
     });
   }
 
-  const closeRes = () => $('fp-res-modal').classList.remove('open');
   const closeExec = () => $('fp-exec-modal').classList.remove('open');
-
-  // Click anywhere outside modal card closes it
-  $('fp-res-modal').addEventListener('click', e => { if (e.target === $('fp-res-modal')) closeRes(); });
   $('fp-exec-modal').addEventListener('click', e => { if (e.target === $('fp-exec-modal')) closeExec(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeRes(); closeExec(); } });
-
-  $('fp-open-res').onclick = () => { renderLimit = 60; renderResources(); $('fp-res-modal').classList.add('open'); };
-  $('fp-res-close').onclick = closeRes;
-  $('fp-res-x').onclick = closeRes;
-  $('fp-res-search').oninput = () => { renderLimit = 60; renderResources(); };
-  $('fp-res-more').onclick = () => { renderLimit += 80; renderResources(); };
-  $('fp-res-tabs').addEventListener('click', e => {
-    const b = e.target.closest('.fp-tab');
-    if (!b) return;
-    $('fp-res-tabs').querySelectorAll('.fp-tab').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    activeCat = b.dataset.cat;
-    renderLimit = 60;
-    renderResources();
-  });
-  $('fp-res-to-exec').onclick = () => { closeRes(); openExecModal(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeExec(); });
+  $('fp-exec-close').onclick = closeExec;
+  $('fp-exec-x').onclick = closeExec;
 
   function openExecModal() {
     renderCartPreview();
@@ -5746,28 +5770,10 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
     $('fp-status').textContent = '';
     $('fp-exec-modal').classList.add('open');
   }
-  $('fp-open-exec').onclick = openExecModal;
-  $('fp-exec-close').onclick = closeExec;
-  $('fp-exec-x').onclick = closeExec;
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('.cart-checkout-dock .btn-submit, #cart-checkout-btn, [data-action="checkout"]');
-    if (btn) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      openExecModal();
-    }
-  }, true);
 
   setInterval(() => {
-    const lbl = document.querySelector('.cart-checkout-label');
-    if (lbl && !lbl.querySelector('.fp-badge-free')) {
-      lbl.insertAdjacentHTML('beforeend', '<span class="fp-badge-free">БЕСПЛАТНО</span>');
-    }
-    document.querySelectorAll('.cart-checkout-dock .btn-submit, #cart-checkout-btn').forEach(b => {
-      if (b.disabled) b.disabled = false;
-      b.removeAttribute('disabled');
-    });
+    mountCustomCatalogSection();
+    mountCartExecButton();
   }, 500);
 
   async function rpcRunCart(accessKey, payload) {
@@ -5832,7 +5838,7 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
       st.className = 'fp-status ok';
       st.textContent = '✅ Заказ выполнен и выгружен в облако!\n' + (Array.isArray(b.results) ? b.results.join('\n') : JSON.stringify(b));
       customCart.length = 0;
-      updateCounter();
+      updateCartBadge();
       renderCartPreview();
     } catch (err) {
       st.className = 'fp-status err';
@@ -5843,7 +5849,7 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
   };
 })();
 </script>
-<!-- === /FUNPAY FREE ADMIN SHOP OVERLAY === -->
+<!-- === /FUNPAY FREE ADMIN SHOP === -->
 
 </body>
 </html>
