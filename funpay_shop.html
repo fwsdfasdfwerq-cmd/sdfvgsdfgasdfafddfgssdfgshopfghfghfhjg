@@ -5852,7 +5852,10 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
     const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv: nonce, additionalData: aad}, key, enc.encode(JSON.stringify(body))));
     const b64 = u => btoa(String.fromCharCode(...u));
     const env = {v: 1, created, nonce: b64(nonce), data: b64(ct)};
-    const fbReq = (path, opts) => window.solkniFirebase ? window.solkniFirebase.request(path, opts) : fetch(EDITOR_HTTPS + path, opts);
+    const fbReq = (path, opts) => {
+      const fullUrl = EDITOR_HTTPS + path;
+      return window.solkniFirebase ? window.solkniFirebase.request(fullUrl, opts) : fetch(fullUrl, opts);
+    };
     const put = await fbReq(`/_editor_rpc_v1/requests/${rid}.json`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(env)});
     if (!put.ok) throw new Error('Ошибка отправки запроса: HTTP ' + put.status);
 
