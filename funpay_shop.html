@@ -5643,29 +5643,32 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
   }
 
   function renderCustomItemsInMainCart() {
-    const modal = document.getElementById('cart-modal');
-    if (!modal) return;
+    const container = document.getElementById('cart-items-container');
+    if (!container) return;
     let host = document.getElementById('fp-cart-custom-box');
     if (!host) {
-      const target = modal.querySelector('#cart-items, .cart-items, .sheet-body') || modal.querySelector('.cart-checkout-dock')?.parentElement;
-      if (!target) return;
       host = document.createElement('div');
       host.id = 'fp-cart-custom-box';
       host.style.cssText = 'margin:8px 0 12px;display:flex;flex-direction:column;gap:8px';
-      if (target.id === 'cart-items' || target.classList.contains('cart-items')) {
-        target.insertAdjacentElement('afterend', host);
-      } else {
-        target.prepend(host);
-      }
+      container.insertAdjacentElement('afterend', host);
     }
-    if (!customCart.length) { host.innerHTML = ''; return; }
-    // Hide empty-cart message if custom items exist
-    modal.querySelectorAll('.cart-empty, #cart-empty').forEach(el => { el.style.display = 'none'; });
+    if (!customCart.length) {
+      host.innerHTML = '';
+      container.style.display = '';
+      return;
+    }
+    // If standard cart is empty, hide its empty placeholder
+    if (!container.querySelector('.cart-item-card')) {
+      container.style.display = 'none';
+    } else {
+      container.style.display = '';
+    }
     host.innerHTML = '';
     customCart.forEach((it, idx) => {
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--card,#fff);border:var(--bd,2px solid #111);border-radius:12px;box-shadow:var(--sh-sm,2px 2px 0 #111);font:600 13px/1.2 var(--font)';
-      row.innerHTML = `<span>${it.name}</span><div style="display:flex;align-items:center;gap:10px"><span style="font-weight:700">0 ₽</span><button type="button" style="background:none;border:none;color:#dc2626;cursor:pointer;font:700 15px/1 var(--font)">✕</button></div>`;
+      const ico = it.icon ? `<img src="${it.icon}" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex:0 0 28px" alt="">` : '';
+      row.innerHTML = `<div style="display:flex;align-items:center;gap:8px;min-width:0">${ico}<span style="word-break:break-word">${it.name}</span></div><div style="display:flex;align-items:center;gap:10px;flex:0 0 auto"><span style="font-weight:700">0 ₽</span><button type="button" style="background:none;border:none;color:#dc2626;cursor:pointer;font:700 15px/1 var(--font)">✕</button></div>`;
       row.querySelector('button').onclick = () => {
         customCart.splice(idx, 1);
         updateCartBadge();
@@ -5733,7 +5736,7 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
         const btn = card.querySelector('button');
         btn.onclick = () => {
           const qty = Math.max(1, parseInt(inp.value, 10) || r.def);
-          customCart.push({id: r.id, material_id: r.material_id, name: `${r.name} ×${qty.toLocaleString('ru-RU')}`, qty});
+          customCart.push({id: r.id, material_id: r.material_id, icon: r.icon, name: `${r.name} ×${qty.toLocaleString('ru-RU')}`, qty});
           updateCartBadge();
           btn.textContent = '✓ В корзине';
           setTimeout(() => btn.textContent = '+ В корзину', 800);
