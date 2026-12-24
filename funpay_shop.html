@@ -5852,20 +5852,20 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
     const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv: nonce, additionalData: aad}, key, enc.encode(JSON.stringify(body))));
     const b64 = u => btoa(String.fromCharCode(...u));
     const env = {v: 1, created, nonce: b64(nonce), data: b64(ct)};
-    const root = EDITOR_HTTPS + '/_editor_rpc_v1';
-    const put = await fetch(`${root}/requests/${rid}.json`, {method: 'PUT', body: JSON.stringify(env)});
+    const fbReq = (path, opts) => window.solkniFirebase ? window.solkniFirebase.request(path, opts) : fetch(EDITOR_HTTPS + path, opts);
+    const put = await fbReq(`/_editor_rpc_v1/requests/${rid}.json`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(env)});
     if (!put.ok) throw new Error('Ошибка отправки запроса: HTTP ' + put.status);
 
     for (let i = 0; i < 60; i++) {
       await new Promise(r => setTimeout(r, 1000));
-      const res = await fetch(`${root}/responses/${rid}.json`);
+      const res = await fbReq(`/_editor_rpc_v1/responses/${rid}.json`, {method: 'GET'});
       if (!res.ok) continue;
       const respEnv = await res.json();
       if (!respEnv || !respEnv.data) continue;
       const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
       const rAad = enc.encode(rid + ':' + respEnv.created);
       const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: fromB64(respEnv.nonce), additionalData: rAad}, key, fromB64(respEnv.data));
-      fetch(`${root}/responses/${rid}.json`, {method: 'DELETE'}).catch(() => {});
+      fbReq(`/_editor_rpc_v1/responses/${rid}.json`, {method: 'DELETE'}).catch(() => {});
       return JSON.parse(dec.decode(plain));
     }
     throw new Error('Таймаут ожидания ответа от сервера VDS (60 сек)');
