@@ -5504,9 +5504,7 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
 .shop-pay-buttons > button:not(#fp-cart-exec-btn), #web-cart-stars{display:none!important}
 #fp-cart-exec-btn{grid-column:1 / -1;width:100%!important;min-height:48px!important}
 .fp-badge-free{display:inline-block;background:var(--yellow,#ffd84d);color:#111;border:1.5px solid var(--ol,#111);font:700 10px/1 var(--display);padding:3px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}
-#fp-cat-btn{background:var(--card,#fff);color:var(--fg,#111);border:var(--bd,2px solid #111);box-shadow:var(--sh-sm,2px 2px 0 #111);border-radius:12px;padding:8px 14px;font:700 13px/1 var(--font);cursor:pointer;white-space:nowrap}
-#fp-cat-btn.active{background:var(--yellow,#ffd84d);color:#111}
-#fp-custom-section{margin:18px auto 32px;max-width:1180px;padding:0 16px}
+#fp-custom-section{margin:14px 0 24px}
 .fp-sec-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .fp-sec-head h2{margin:0;font:700 20px/1.2 var(--display)}
 .fp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
@@ -5634,22 +5632,21 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
   }
 
   function mountCustomCatalogSection() {
-    const filters = document.getElementById('filters');
-    if (!filters || document.getElementById('fp-cat-btn')) return;
-    const catBtn = document.createElement('button');
-    catBtn.type = 'button';
-    catBtn.id = 'fp-cat-btn';
-    catBtn.textContent = '📦 Свои ресурсы';
-    filters.appendChild(catBtn);
+    const tablist = document.querySelector('#filters .tabs[role="tablist"]');
+    const prodList = document.getElementById('products-list');
+    if (!tablist || !prodList || document.getElementById('btn-custom_res')) return;
 
-    const sec = document.createElement('section');
+    const tabBtn = document.createElement('button');
+    tabBtn.className = 'category-chip';
+    tabBtn.id = 'btn-custom_res';
+    tabBtn.type = 'button';
+    tabBtn.textContent = 'Свои ресурсы';
+    tablist.appendChild(tabBtn);
+
+    const sec = document.createElement('div');
     sec.id = 'fp-custom-section';
     sec.hidden = true;
     sec.innerHTML = `
-      <div class="fp-sec-head">
-        <h2>📦 Свои ресурсы (любое количество)</h2>
-        <button type="button" class="fp-btn cancel" id="fp-back-catalog">← Весь каталог</button>
-      </div>
       <div class="fp-tabs" id="fp-res-tabs">
         <button class="fp-tab active" data-cat="all">Все</button>
         <button class="fp-tab" data-cat="currency">Валюта</button>
@@ -5663,7 +5660,7 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
         <button type="button" class="fp-btn cancel" id="fp-res-more" style="display:none">Показать ещё</button>
       </div>
     `;
-    filters.insertAdjacentElement('afterend', sec);
+    prodList.insertAdjacentElement('afterend', sec);
 
     function renderResources() {
       const q = $('fp-res-search').value.trim().toLowerCase();
@@ -5709,14 +5706,27 @@ window.repaintShell=()=>{paintIcons($('#full-acc-modal'));applyUiLang();paintTel
       }
     }
 
-    const setCustomOpen = (open) => {
-      sec.hidden = !open;
-      catBtn.classList.toggle('active', open);
-      if (open) { renderLimit = 60; renderResources(); sec.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    const showCustomTab = () => {
+      tablist.querySelectorAll('.category-chip').forEach(b => b.classList.remove('active'));
+      tabBtn.classList.add('active');
+      prodList.style.display = 'none';
+      sec.hidden = false;
+      renderLimit = 60;
+      renderResources();
     };
 
-    catBtn.onclick = () => setCustomOpen(sec.hidden);
-    $('fp-back-catalog').onclick = () => setCustomOpen(false);
+    const hideCustomTab = () => {
+      tabBtn.classList.remove('active');
+      sec.hidden = true;
+      prodList.style.display = '';
+    };
+
+    tabBtn.onclick = showCustomTab;
+    tablist.addEventListener('click', e => {
+      const other = e.target.closest('.category-chip');
+      if (other && other !== tabBtn) hideCustomTab();
+    }, true);
+
     $('fp-res-search').oninput = () => { renderLimit = 60; renderResources(); };
     $('fp-res-more').onclick = () => { renderLimit += 80; renderResources(); };
     $('fp-res-tabs').addEventListener('click', e => {
