@@ -3961,9 +3961,10 @@ const gameCatalogs = {
 function nyDate() {return new Date(Date.now()+10800000).toISOString().slice(0,10)}
 function nyLive(d=nyDate()) {return d>='2026-12-24'&&d<'2027-01-11'}
 function nySale(d=nyDate()) {return d>='2026-12-29'&&d<'2027-01-11'}
+const NY_DISC15=new Set(['35563717','35563736','35563809','35564075','35564148','35661468','38276877','71360577','71360824','86640256','86640264','86640278','85227569','85227570','85227581','85227582','85227592','85227595','85227598','85227605','fp_all_skills','fp_level_all_heroes','fp_all_pets','fp_gems_800k','fp_all_chars','fp_all_in_one','fp_lobby_skins','fp_supply_vol11_levels','fp_supply_vol11_full','fp_kill_effects','fp_followers_mounts','fp_unlock_pots']);
 function nyPrice(n,pid) {
  if(n===null||!nySale())return n;
- if(nyDate()==='2027-01-01'&&['fp_full_account','85227554','85227555','82488820','82488824'].includes(String(pid)))return 180;
+ if(!NY_DISC15.has(String(pid)))return n;
  return Math.round((Number(n)+Number.EPSILON)*85+1e-8)/100;
 }
 const nyBase=new WeakMap();
